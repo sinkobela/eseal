@@ -7,7 +7,7 @@ The project aims at designing and implementing a solution for the electronic sea
 
 The system architecture of the envisioned eCRM Sealing Solution (eSS) is outlined in the following figure. 
 
-![eSS-System-Architecture](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/eseal/-/blob/main/eCMR-Sealing-Architecture.svg)
+![eSS-System-Architecture](eCMR-Sealing-Architecture.svg)
 
 The eSS system architecture contains the following system components, which are explained in the following sub sections: 
 
