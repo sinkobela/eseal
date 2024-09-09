@@ -37,11 +37,21 @@ The Registry of the Open Logistics Foundation (OLF) provides the necessary metad
 
 ## 3. eSS-Design
 
+The design of the eSS considers the following components:
+
+- eCMR-Service
+- Identity Management
+- OLF-Registry
+
 ### 3.1 eCMR-Service
+
+The eCMR-Service is the central component of the eSS as it handles the creation, sealing and verification of eCMR. It uses the Identity Management for the authentication and authorization of users and consumes identity federation metadate and trust anchors from the OLF-Registry. 
 
 #### 3.1.1 Sub-Components 
 
 ##### 3.1.1.1 eCMR-Engine
+
+The eCMR-Engine within the eCMR-Service provides the eCMR-API described below and supports the management of eCMRs as well as the creation and validation of seals. 
 
 ##### 3.1.1.2 UI
 
@@ -54,6 +64,22 @@ The Registry of the Open Logistics Foundation (OLF) provides the necessary metad
 ##### 3.1.1.6 SD-DSS
 
 #### 3.1.2 eCMR-API 
+
+The eCMR-API supports the management of eCMRs using a JSON/REST-based API, which supports the following functions:
+
+- `create` - Creates an eCMR according to the [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description).
+
+- `read` - Allows to read an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+
+- `update` - Allows to update an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+
+- `delete` - Allows to delete an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+
+- `copy` - Is a convenience function, which creates a new eCMR from an existing one and assigns a new ´ecmrId´. 
+
+- `seal` - Allows to seal an existing eCMR using an JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
+
+- `validate` - Allows to validate a sealed eCMR, which contains one or more JAdES seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
 
 ### 3.2 Identity Management
 
