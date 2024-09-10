@@ -3,6 +3,15 @@
 ## 1. Introduction
 The project aims at designing and implementing a solution for the electronic sealing of digital consignment notes (électronique convention relative au contrat de transport international de marchandises par route, **eCMR**), taking into account the legal framework in accordance with the revised eIDAS Regulation [(EU) 2024/1183](https://www.eid.as/), relevant international (e.g. [OpenID Connect (OIDC)](https://openid.net/specs/openid-connect-core-1_0.html) and European standards (e.g. [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf) (JAdES)) and corresponding basic open source basic components, such as [SD-DSS](https://github.com/esig/dss) for example.
 
+### Notational Conventions
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   [RFC2119](https://datatracker.ietf.org/doc/html/rfc2119).
+   The interpretation should only be applied when the terms appear in
+   all capital letters.
+
 ## 2. System Architecture 
 
 The system architecture of the envisioned eCRM Sealing Solution (eSS) is outlined in the following figure. 
@@ -67,21 +76,24 @@ The eCMR-Engine within the eCMR-Service provides the eCMR-API described below an
 
 The eCMR-API supports the management of eCMRs using a JSON/REST-based API, which supports the following functions:
 
-- `create` - Creates an eCMR according to the [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description).
+- `create` - Creates an eCMR according to the [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description), whereas the identity of the acting user SHALL be inserted in the `createdBy` element within the eCMR.
 
-- `read` - Allows to read an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+- `read` - Allows to read an existing eCMR available within the eCMR-Service identified by the `ecmrId` element.
 
-- `update` - Allows to update an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+- `update` - Allows to update an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHALL be inserted in the `editedBy` element of the eCMR.
 
-- `delete` - Allows to delete an existing eCMR available within the eCMR-Service identified by the ´ecmrId´.
+- `delete` - Allows to delete an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHOULD be logged in a suitable manner.
 
-- `copy` - Is a convenience function, which creates a new eCMR from an existing one and assigns a new ´ecmrId´. 
+- `copy` - Is a convenience function, which creates a new eCMR from an existing one and assigns a new `ecmrId`. 
 
-- `seal` - Allows to seal an existing eCMR using an JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
+- `seal` - Allows to seal an existing eCMR using an JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf). 
+The sealing of the eCMR takes place by considering the eCMR as payload and creating an attached JAdES-B-B seal using the X.509-certificate of the eCMR-Service-Operator. 
 
-- `validate` - Allows to validate a sealed eCMR, which contains one or more JAdES seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
+- `validate` - Allows to validate a sealed eCMR, which contains one or more nested attached JAdES-B-B seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
 
 ### 3.2 Identity Management
+
+
 
 ### 3.3 OLF-Registry
 
