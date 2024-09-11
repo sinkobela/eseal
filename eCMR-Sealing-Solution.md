@@ -122,20 +122,45 @@ It is an **OpenID Provider** according to [OpenID Connect](https://openid.net/sp
 
 
 ![Authentication and Authorization Flow](Authentication+Authorization-Flow.svg)
-https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/eseal/-/blob/main/Authentication+Authorization-Flow.svg?ref_type=heads 
 
+The authentication and authorization procedure consists of the following steps:
 
-
+- `(1)` - The User request access to the eCMR-Frontend, which triggers the authentication and authorization procecure.
+- `(2)` - The OIDC-Client within the eCMR-Frontend sends an *Authentication Request* according to [OpenID Connect#3.1.2.1](https://openid.net/specs/openid-connect-core-1_0.html#AuthRequest) to the *Authorization Endpoint* of the OpenID Provider (OP).
+- `(3)` - The OP validates the received Authentication Request.
+- `(4)` - The OP request the authentication of the User. The details of this authentication procedure depend on the applicable policy **ToDo: discussion or decision that this is out of the scope of the present document**.
+- `(5)` - The User authenticates in a suitable manner. 
+- `(6)` - The Authorization Endpoint decides upon the authorization of the User. 
+- `(7)` - The OP answers with an *Authentication Response*, which contains a `code`.
+- `(8)` - The OIDC-Client validates the received Authentication Response.
+- `(9)` - After successful validation the OIDC-Client sends a *Token Request* to the Token Endpoint of the OP, which contains the `code` and a `redirect_uri`. 
+- `(10)` - The Token Endpoint validates the received Token Request.
+- `(11)` - After successful validation the Token Endpoint returns an `access_token` and an `id_token` to the OIDC-Client. 
+- `(12)` - The OIDC-Client validates the received `id_token`, which concludes the successful authentication and authorization procedure.
+- `(13)` - The User is informed about the successful authentication and authorization procedure.
+- `(14)` - Now the User wants to access some eCMR-functionality.
+- `(15)` - The OIDC-Client sends some eCMR-API-Request (see Section 3.1.1) to the eCMR-Service. 
+- `(16)` - In order to check the authorisation of the request, the eCMR-Engine within the eCMR-Service sends an *Introspection Request* to the Introspection Endpoint of the OP.
+- `(17)` - The OP returns an *Introspection Response*.
+- `(18)` - If everything is OK, the eCMR-Engine within the eCMR-Service fulfills the API request.
+- `(19)` - The result of the request from step `(15)` is returned in a corresponding response.
+- `(20)` - The User is informed about the result of the eCMR-API-Request.
 
 ### 3.3 OLF-Registry
 
+The OLF-Registry mainly has two purposes:
 
+- Identity Federation Metadata
+- Trusted Lists
 
-[ETSI TS 119 612](https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.02.01_60/ts_119612v020201p.pdf)
+#### 3.3.1 Identity Federation Metadata
 
+The OLF-Registry SHOULD provide the *Identity Federation Metadata* according to [OpenID Federation](https://openid.net/specs/openid-federation-1_0.html), which contains metadata about the set of OpenID Provider and the Relying Parties (OIDC-Clients) within the eCMR-ecosystem. 
 
+#### 3.3.2 Trusted Lists
 
+Furthermore the OLF-Registry MAY need to contain eCMR-specific *Trusted Lists* according to [ETSI TS 119 612](https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.02.01_60/ts_119612v020201p.pdf) with the eCMR-specific trust anchors for the sealing certificates. 
 
-
+An alternative would be that the eCMR-community simply decides to accept exactly all qualified certificates for electronic seals according to [Art. 3 (20) of (EU) 2024/1183](https://www.eid.as/#article3). In this case it would be sufficient to simply refer to the [EU Trusted Lists](https://eidas.ec.europa.eu/efda/tl-browser/#/screen/home).
 
 
