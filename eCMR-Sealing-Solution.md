@@ -70,7 +70,7 @@ The eCMR-Service is the central component of the eSS as it handles the managemen
 
 #### 3.1.1 eCMR-Engine
 
-The eCMR-Engine within the eCMR-Service controls the overall workflow, provides the eCMR-API and supports the management of eCMRs as well as the creation and validation of seals in JAdES-format. 
+The eCMR-Engine within the eCMR-Service controls the overall workflow, provides the eCMR-API and supports the management of eCMRs as well as the creation and validation of seals in JAdES-format using the *Sealer* (see Section 3.1.4) and *Verifier* component (see Section 3.1.3). 
 
 The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, which supports the following functions:
 
@@ -86,26 +86,52 @@ The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, w
 
 - `seal` - Allows to seal an existing eCMR using a JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf). 
    - The *sealing of the inital eCMR* takes place by considering the eCMR as *JWS Payload* according to [RFC 7515](https://datatracker.ietf.org/doc/html/rfc7515) and creating an attached/enveloping JAdES-B-B seal using the X.509-certificate of the eCMR-Service-Operator. 
-   - Any *subsequent eCMR* contains the hash value of the *previous eCMR* and is sealed in the same manner. **ToDo: This needs to be discussed and aligned with the data model authors**. 
+   - Any *subsequent eCMR* contains the hash value of the *previous eCMR* and is sealed in the same manner. 
+   
+   **ToDo: This needs to be discussed (and possibly aligned with the data model authors)**. 
 
-- `validate` - Allows to validate a chain of sealed eCMR, which contain JAdES-B-B seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
+- `validate` - Allows to validate a (chain of) sealed eCMR(s), which contain JAdES-B-B seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
 
 
 #### 3.1.2 Database
 
+The database within the eCRM-Service SHALL be capable of storing the eCRMs during its lifecycle (see [EcmrStatus](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-ecmrstatus)). For this purpose the database will contain the following table:
+
+- `eCRM` - contains the eCRMs, which are uniquely identified by its `ecmrId`.
+
+**ToDo: The detailed structure and the requirements with respect to the database should be discussed.**
+
 #### 3.1.3 Verifier
+
+The Verifier component is invoked by the eCMR-Engine (see Section 3.1.1) in order to verify one or more seals of a given eCMR. For this purpose the Verifier component invokes the integrated *SD-DSS* service (see Section 3.1.5).
 
 #### 3.1.4 Sealer
 
+The Sealer component is invoked by the eCMR-Engine (see Section 3.1.1) in order to create a seal for a given eCMR. For this purpose the Sealer component invokes the integrated *SD-DSS* service (see Section 3.1.5).
+
 #### 3.1.5 SD-DSS
 
+The SD-DSS service is the deployed [SD-DSS](https://github.com/esig/dss) component, which is used for the creation and validation of seals in JAdES format according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf). 
 
 
 ### 3.2 Identity Management
 
+The Identity Management component takes care about the authentication of the Users and the authorization of the API-calls invoked by the eCMR-Frontend and executed by the eCMR-Engine. 
+
+It is an **OpenID Provider** according to [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html), which in particular supports the *Authorization Code Flow* according to [OpenID Connect#3.1](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth) and *Token Introspection* according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662). 
+
+
+![Authentication and Authorization Flow](Authentication+Authorization-Flow.svg)
+https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/eseal/-/blob/main/Authentication+Authorization-Flow.svg?ref_type=heads 
+
+
+
 
 ### 3.3 OLF-Registry
 
+
+
+[ETSI TS 119 612](https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.02.01_60/ts_119612v020201p.pdf)
 
 
 
