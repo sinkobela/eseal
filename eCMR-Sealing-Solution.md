@@ -32,7 +32,11 @@ It integrates the [SD-DSS](https://github.com/esig/dss) service, which takes car
 
 It consists of the following sub-components:
 
-* **eCMR-Engine** - is the central component of the eCMR-Service, which exposes the eCMR-API to the eCMR-Frontend of the logistics company. This API allows to manage, seal and validate eCMRs and control the eCMR workflow. The authorization for this API is handled via JSON Web Token (JWT) based access tokens according to [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068), which are provided by the Introspection Endpoint of the Identity Management service (OpenID Provider) according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662).
+* **eCMR-Engine** - is the central component of the eCMR-Service, which exposes the eCMR-API to the eCMR-Frontend of the logistics company. This API allows to manage, seal and validate eCMRs and control the eCMR workflow. The authorization for this API is either 
+   - handled via *JSON Web Token (JWT) based access tokens* according to [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) or 
+   - are provided by the *Introspection Endpoint* of the Identity Management service (OpenID Provider) according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662). 
+
+**TBD: Clarification, which option (RFC 9069 vs. RFC 7662) should be used.** 
 
 * **Database** - is a data base, which stores the eCMRs during its lifecycle (see [EcmrStatus](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-ecmrstatus)). 
 
@@ -74,23 +78,65 @@ The eCMR-Engine within the eCMR-Service controls the overall workflow, provides 
 
 The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, which supports the following functions:
 
-- `create` - Creates an eCMR according to the [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description), whereas the identity of the acting user SHALL be inserted by the eCMR-Engine in the `createdBy` element within the eCMR.
+- `create` - Creates an eCMR according to the [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description), whereas the identity of the acting user SHALL be inserted by the eCMR-Engine in the `createdBy` element within the eCMR. 
+   - **input:** 
+      - `eCMR` - according to [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description) 
+   - **output:** 
+      - `status` - OK, INVALID_FORMAT, ECMRID_EXISTS, NOT_AUTHORIZED, OTHER_ERROR
+
+**TBD: Will the `ecmrId` be created by the eCMR-Frontend or by the eCMR-Engine? Is there an easy to spot relationship between the eCMR-versions within a shipment?** 
 
 - `read` - Allows to read an existing eCMR available within the eCMR-Service identified by the `ecmrId` element.
 
-- `update` - Allows to update an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHALL be inserted in the `editedBy` element of the eCMR.
+   - **input:** 
+      - `ecmrId` - unique identifier of the eCMR according to [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description) 
+   - **output:** 
+      - `eCMR` - according to [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description) 
+      - `status` - OK, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
 
-- `delete` - Allows to delete an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHOULD be logged in the database in a suitable manner.
+- `update` - Allows to update an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHALL be inserted in the `editedBy` element of the eCMR. 
+
+   - **input:** 
+      - `eCMR` - according to [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description) 
+   - **output:** 
+      - `status` - OK, INVALID_FORMAT, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
+
+
+- `delete` - Allows to delete an existing eCMR available within the eCMR-Service identified by the `ecmrId` element, whereas the identity of the acting user SHOULD be logged in the database in a suitable manner. 
+
+   - **input:** 
+      - `ecmrId` - unique identifier of the eCMR which is to be deleted. 
+   - **output:** 
+      - `status` - OK, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
 
 - `copy` - Is a convenience function, which creates a new eCMR from an existing one and assigns a new `ecmrId`. 
+
+   - **input:** 
+      - `ecmrId` - unique identifier of the eCMR which is to be copied. 
+   - **output:** 
+      - `copied_eCMR` - copied eCMR according to [eCMR data model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-class-description) 
+      - `status` - OK, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
 
 - `seal` - Allows to seal an existing eCMR using a JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf). 
    - The *sealing of the inital eCMR* takes place by considering the eCMR as *JWS Payload* according to [RFC 7515](https://datatracker.ietf.org/doc/html/rfc7515) and creating an attached/enveloping JAdES-B-B seal using the X.509-certificate of the eCMR-Service-Operator. 
    - Any *subsequent eCMR* contains the hash value of the *previous eCMR* and is sealed in the same manner. 
    
-   **ToDo: This needs to be discussed (and possibly aligned with the data model authors)**. 
+   **TBD: The details of the seal(s) needs to be discussed (and possibly aligned with the data model authors). It should also be discussed, whether the sealing step advances the status of the eCRM within its lifecycle. **. 
+
+   - **input:** 
+      - `ecmrId` - unique identifier of the eCMR which is to be sealed. 
+   - **output:** 
+      - `status` - OK, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
+
 
 - `validate` - Allows to validate a (chain of) sealed eCMR(s), which contain JAdES-B-B seals according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).  
+
+   - **input:** 
+      - `ecmrId` - unique identifier of the sealed eCMR, which is to be validated. 
+   - **output:** 
+      - `validation_report` - validation report, which indicates the result of the seal validation as produced by [SD-DSS](https://github.com/esig/dss).
+      - `status` - OK, ECMRID_UNKNOWN, NOT_AUTHORIZED, OTHER_ERROR
+
 
 
 #### 3.1.2 Database
@@ -99,7 +145,7 @@ The database within the eCRM-Service SHALL be capable of storing the eCRMs durin
 
 - `eCRM` - contains the eCRMs, which are uniquely identified by its `ecmrId`.
 
-**ToDo: The detailed structure and the requirements with respect to the database should be discussed.**
+**TBD: The detailed structure and the requirements with respect to the database should be discussed.**
 
 #### 3.1.3 Verifier
 
@@ -128,7 +174,8 @@ The authentication and authorization procedure consists of the following steps:
 - `(1)` - The User request access to the eCMR-Frontend, which triggers the authentication and authorization procecure.
 - `(2)` - The OIDC-Client within the eCMR-Frontend sends an *Authentication Request* according to [OpenID Connect#3.1.2.1](https://openid.net/specs/openid-connect-core-1_0.html#AuthRequest) to the *Authorization Endpoint* of the OpenID Provider (OP).
 - `(3)` - The OP validates the received Authentication Request.
-- `(4)` - The OP request the authentication of the User. The details of this authentication procedure depend on the applicable policy **ToDo: discussion or decision that this is out of the scope of the present document**.
+- `(4)` - The OP request the authentication of the User. The details of this authentication procedure depend on the applicable policy 
+**TBD: The policy requirements with respect to authentication should be discussed, or there should be a decision that this is out of the scope of the present document**.
 - `(5)` - The User authenticates in a suitable manner. 
 - `(6)` - The Authorization Endpoint decides upon the authorization of the User. 
 - `(7)` - The OP answers with an *Authentication Response*, which contains a `code`.
@@ -139,7 +186,7 @@ The authentication and authorization procedure consists of the following steps:
 - `(12)` - The OIDC-Client validates the received `id_token`, which concludes the successful authentication and authorization procedure.
 - `(13)` - The User is informed about the successful authentication and authorization procedure.
 - `(14)` - Now the User wants to access some eCMR-functionality.
-- `(15)` - The OIDC-Client sends some eCMR-API-Request (see Section 3.1.1) to the eCMR-Service. 
+- `(15)` - The OIDC-Client sends some eCMR-API-Request (see Section 3.1.1) to the eCMR-Service, which in particular includes the `access_token`. 
 - `(16)` - In order to check the authorisation of the request, the eCMR-Engine within the eCMR-Service sends an *Introspection Request* to the Introspection Endpoint of the OP.
 - `(17)` - The OP returns an *Introspection Response*.
 - `(18)` - If everything is OK, the eCMR-Engine within the eCMR-Service fulfills the API request.
@@ -157,10 +204,13 @@ The OLF-Registry mainly has two purposes:
 
 The OLF-Registry SHOULD provide the *Identity Federation Metadata* according to [OpenID Federation](https://openid.net/specs/openid-federation-1_0.html), which contains metadata about the set of OpenID Provider and the Relying Parties (OIDC-Clients) within the eCMR-ecosystem. 
 
+**TBD: It should be discussed, whether Identity Federation should be used or not.**
+
+
 #### 3.3.2 Trusted Lists
 
 Furthermore the OLF-Registry MAY need to contain eCMR-specific *Trusted Lists* according to [ETSI TS 119 612](https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.02.01_60/ts_119612v020201p.pdf) with the eCMR-specific trust anchors for the sealing certificates. 
 
 An alternative would be that the eCMR-community simply decides to accept exactly all qualified certificates for electronic seals according to [Art. 3 (20) of (EU) 2024/1183](https://www.eid.as/#article3). In this case it would be sufficient to simply refer to the [EU Trusted Lists](https://eidas.ec.europa.eu/efda/tl-browser/#/screen/home).
 
-
+**TBD: Clarification with respect to the set of trusted CAs and certificates.**
