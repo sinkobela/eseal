@@ -32,9 +32,9 @@ It integrates the [SD-DSS](https://github.com/esig/dss) service, which takes car
 
 It consists of the following sub-components:
 
-* **eCMR-Engine** - is the central component of the eCMR-Service, which exposes the eCMR-API to the eCMR-Frontend of the logistics company. This API allows to manage, seal and validate eCMRs and control the eCMR workflow. The authorization for this API is either 
-   - handled via *JSON Web Token (JWT) based access tokens* according to [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) or 
-   - are provided by the *Introspection Endpoint* of the Identity Management service (OpenID Provider) according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662). 
+* **eCMR-Engine** - is the central component of the eCMR-Service, which exposes the eCMR-API to the eCMR-Frontend of the logistics company. This API allows to manage, seal and validate eCMRs and control the eCMR workflow. The authorization for this API is either handled
+   - via *JSON Web Token (JWT) based `access_token`s* according to [RFC 9068](https://datatracker.ietf.org/doc/html/rfc9068) or 
+   - is provided via *Introspection Responses* returned from the Introspection Endpoint of the Identity Management service (OpenID Provider) according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662). 
 
 **TBD: Clarification, which option (RFC 9069 vs. RFC 7662) should be used.** 
 
