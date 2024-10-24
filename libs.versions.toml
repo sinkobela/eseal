@@ -15,6 +15,8 @@ mockito = "5.13.+"
 mockito-kotlin = "5.4.+"
 wiremock = "3.9.+"
 
+license-plugin = "2.9"
+
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
@@ -82,3 +84,5 @@ jandex = { id = "org.kordamp.gradle.jandex", version.ref = "jandex" }
 spring-kotlin = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 spring-boot = { id = "org.springframework.boot", version = "3.3.4" }
 spring-deps = { id = "io.spring.dependency-management", version = "1.1.6" }
+
+license = { id = "com.github.jk1.dependency-license-report", version.ref = "license-plugin" }
