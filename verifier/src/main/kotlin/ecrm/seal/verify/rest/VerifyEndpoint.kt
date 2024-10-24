@@ -1,3 +1,11 @@
+/*
+ * Copyright Open Logistics Foundation
+ *
+ * Licensed under the Open Logistics Foundation License 1.3.
+ * For details on the licensing terms, see the LICENSE file.
+ * SPDX-License-Identifier: OLFL-1.3
+ */
+
 package ecrm.seal.verify.rest
 
 import ecrm.seal.verify.dss.VerifierService
@@ -5,9 +13,7 @@ import jakarta.inject.Inject
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
-import kotlin.random.Random
-import kotlin.uuid.Uuid
+import java.util.*
 
 @RestController
 @RequestMapping("/seal/verify")

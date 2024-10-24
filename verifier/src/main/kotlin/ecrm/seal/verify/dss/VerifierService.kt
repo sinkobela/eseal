@@ -1,20 +1,18 @@
+/*
+ * Copyright Open Logistics Foundation
+ *
+ * Licensed under the Open Logistics Foundation License 1.3.
+ * For details on the licensing terms, see the LICENSE file.
+ * SPDX-License-Identifier: OLFL-1.3
+ */
+
 package ecrm.seal.verify.dss
 
 import eu.europa.esig.dss.enumerations.MimeType
-import eu.europa.esig.dss.jades.validation.JWSCompactDocumentValidator
-import eu.europa.esig.dss.model.DSSDocument
-import eu.europa.esig.dss.model.FileDocument
 import eu.europa.esig.dss.model.InMemoryDocument
-import eu.europa.esig.dss.service.crl.OnlineCRLSource
-import eu.europa.esig.dss.service.ocsp.OnlineOCSPSource
-import eu.europa.esig.dss.spi.validation.CertificateVerifier
-import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier
-import eu.europa.esig.dss.spi.x509.CommonTrustedCertificateSource
-import eu.europa.esig.dss.spi.x509.aia.DefaultAIASource
 import eu.europa.esig.dss.validation.SignedDocumentValidator
 import eu.europa.esig.dss.validation.reports.Reports
 import jakarta.inject.Inject
-import java.io.File
 import org.springframework.stereotype.Service
 
 @Service

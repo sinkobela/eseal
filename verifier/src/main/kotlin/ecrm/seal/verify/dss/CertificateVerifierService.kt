@@ -1,10 +1,16 @@
+/*
+ * Copyright Open Logistics Foundation
+ *
+ * Licensed under the Open Logistics Foundation License 1.3.
+ * For details on the licensing terms, see the LICENSE file.
+ * SPDX-License-Identifier: OLFL-1.3
+ */
+
 package ecrm.seal.verify.dss
 
 import eu.europa.esig.dss.service.SecureRandomNonceSource
 import eu.europa.esig.dss.service.crl.OnlineCRLSource
-import eu.europa.esig.dss.service.ocsp.JdbcCacheOCSPSource
 import eu.europa.esig.dss.service.ocsp.OnlineOCSPSource
-import eu.europa.esig.dss.service.x509.aia.JdbcCacheAIASource
 import eu.europa.esig.dss.spi.validation.CertificateVerifier
 import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier
 import eu.europa.esig.dss.spi.validation.RevocationDataVerifier

@@ -1,3 +1,11 @@
+/*
+ * Copyright Open Logistics Foundation
+ *
+ * Licensed under the Open Logistics Foundation License 1.3.
+ * For details on the licensing terms, see the LICENSE file.
+ * SPDX-License-Identifier: OLFL-1.3
+ */
+
 package ecrm.seal.verify.dss
 
 import ecrm.seal.verify.VerifierConfig
@@ -10,7 +18,6 @@ import jakarta.annotation.PostConstruct
 import jakarta.inject.Inject
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Lazy
-import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
 
 private val log = KotlinLogging.logger {  }
