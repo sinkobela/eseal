@@ -10,6 +10,8 @@ class VerifierConfig {
     lateinit var tsl: Tsl
     var truststore: Truststore? = null
 
+    lateinit var policyUrl: String
+
     class Tsl {
         lateinit var lotlUrl: String
         lateinit var lotlSignerUrl: List<String>
