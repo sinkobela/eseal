@@ -1,0 +1,19 @@
+package ecrm.seal.verify.utils
+
+import java.net.URI
+
+const val CLASSPATH_PREFIX = "classpath://"
+
+object Utils {
+    fun loadFile(url: String): ByteArray {
+        return if (url.startsWith(CLASSPATH_PREFIX)) {
+            val cpPath = url.removePrefix(CLASSPATH_PREFIX)
+            Utils::class.java.getResourceAsStream(cpPath).use { inputStream ->
+                inputStream?.readAllBytes()
+                    ?: throw IllegalArgumentException("Classpath resource not found: $cpPath")
+            }
+        } else {
+            URI.create(url).toURL().openStream().readAllBytes()
+        }
+    }
+}
