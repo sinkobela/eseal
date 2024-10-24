@@ -5,11 +5,12 @@ kx-serde = "1.7.+"
 kotlin-logging = "7.0.+"
 logback = "1.5+"
 
+spring-boot = "3.3.4"
+spring-deps-plugin = "1.1.6"
+
 jandex = "2.0.0"
 
-bouncycastle = "1.78.1"
 dss = "6.1"
-jupiter = "5.11+"
 
 mockito = "5.13.+"
 mockito-kotlin = "5.4.+"
@@ -42,10 +43,6 @@ restassuredKotlin = { module = "io.rest-assured:kotlin-extensions" }
 wiremock = { module = "org.wiremock:wiremock", version.ref = "wiremock" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kx-co" }
 
-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "jupiter" }
-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "jupiter" }
-jupiter-runtime = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "jupiter" }
-
 # webstack
 jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
 jackson-jsr353 = { module = "com.fasterxml.jackson.jaxrs:jackson-datatype-jakarta-jsonp" }
@@ -62,14 +59,6 @@ dss-utils-apache = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-apache-commo
 dss-utils-guava = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-google-guava", version.ref = "dss" }
 dss-xml-common = { module = "eu.europa.ec.joinup.sd-dss:dss-xml-common", version.ref = "dss" }
 
-# bouncycastle
-bouncycastle-prov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
-bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
-bouncycastle-tls = { module = "org.bouncycastle:bctls-jdk18on", version.ref = "bouncycastle" }
-bouncycastle-prov-debug = { module = "org.bouncycastle:bcprov-debug-jdk18on", version.ref = "bouncycastle" }
-bouncycastle-pkix-debug = { module = "org.bouncycastle:bcpkix-debug-jdk18on", version.ref = "bouncycastle" }
-bouncycastle-tls-debug = { module = "org.bouncycastle:bctls-debug-jdk18on", version.ref = "bouncycastle" }
-
 [bundles]
 springTest = ["kotlin-test", "kotlin-test-junit", "spring-test", "reactor-test"]
 springBasics = ["reactor-kotlin", "kotlin-reflect", "kotlin-coroutines-reactor", "kotlin-logging", "injectapi"]
@@ -82,7 +71,7 @@ kotlinAllOpen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kot
 jandex = { id = "org.kordamp.gradle.jandex", version.ref = "jandex" }
 
 spring-kotlin = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
-spring-boot = { id = "org.springframework.boot", version = "3.3.4" }
-spring-deps = { id = "io.spring.dependency-management", version = "1.1.6" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-deps = { id = "io.spring.dependency-management", version.ref = "spring-deps-plugin" }
 
 license = { id = "com.github.jk1.dependency-license-report", version.ref = "license-plugin" }
