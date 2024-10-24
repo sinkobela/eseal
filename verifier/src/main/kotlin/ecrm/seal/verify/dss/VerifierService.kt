@@ -15,8 +15,9 @@ import eu.europa.esig.dss.validation.SignedDocumentValidator
 import eu.europa.esig.dss.validation.reports.Reports
 import jakarta.inject.Inject
 import java.io.File
+import org.springframework.stereotype.Service
 
-
+@Service
 class VerifierService {
 
     @Inject
