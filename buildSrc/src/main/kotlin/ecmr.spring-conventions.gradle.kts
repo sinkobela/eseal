@@ -1,3 +1,4 @@
+import org.springframework.boot.gradle.tasks.bundling.BootBuildImage
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -71,4 +72,13 @@ plugins {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+tasks.named<BootBuildImage>("bootBuildImage") {
+    docker {
+        // provide docker host to builder
+        // this is needed by podman and should probably fine for docker as well
+        // https://docs.spring.io/spring-boot/gradle-plugin/packaging-oci-image.html
+        bindHostToBuilder.set(true)
+    }
 }
