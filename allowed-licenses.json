@@ -1,0 +1,22 @@
+{
+    "allowedLicenses": [
+        {
+            "moduleLicense": "Apache-2.0"
+        },
+        {
+            "moduleLicense": "LGPL-2.1-only"
+        },
+        {
+            "moduleLicense": "MIT"
+        },
+        {
+            "moduleLicense": "MIT-0"
+        },
+        {
+            "moduleLicense": "EPL-2.0"
+        },
+        {
+            "moduleLicense": "Bouncy Castle Licence"
+        }
+    ]
+}

@@ -1,0 +1,77 @@
+[versions]
+kotlin = "2.0.21"
+kx-co = "1.9.+"
+kx-serde = "1.7.+"
+kotlin-logging = "7.0.+"
+logback = "1.5+"
+
+spring-boot = "3.3.4"
+spring-deps-plugin = "1.1.6"
+
+jandex = "2.0.0"
+
+dss = "6.1"
+
+mockito = "5.13.+"
+mockito-kotlin = "5.4.+"
+wiremock = "3.9.+"
+
+license-plugin = "2.9"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }
+kotlin-logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+kotlin-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kx-co" }
+kotlin-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kx-co" }
+kotlin-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kx-serde" }
+
+# Spring
+spring-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
+reactor-kotlin = { module = "io.projectreactor.kotlin:reactor-kotlin-extensions" }
+injectapi = { module = "jakarta.inject:jakarta.inject-api" }
+
+# test
+spring-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+reactor-test = { module = "io.projectreactor:reactor-test" }
+mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockito-kotlin" }
+mockito-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+restassured = { module = "io.rest-assured:rest-assured" }
+restassuredKotlin = { module = "io.rest-assured:kotlin-extensions" }
+wiremock = { module = "org.wiremock:wiremock", version.ref = "wiremock" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kx-co" }
+
+# webstack
+jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+jackson-jsr353 = { module = "com.fasterxml.jackson.jaxrs:jackson-datatype-jakarta-jsonp" }
+
+# sd-dss
+dss-token = { module = "eu.europa.ec.joinup.sd-dss:dss-token", version.ref = "dss" }
+dss-tsl = { module = "eu.europa.ec.joinup.sd-dss:dss-tsl-validation", version.ref = "dss" }
+dss-service = { module = "eu.europa.ec.joinup.sd-dss:dss-service", version.ref = "dss" }
+dss-cades = { module = "eu.europa.ec.joinup.sd-dss:dss-cades", version.ref = "dss" }
+dss-xades = { module = "eu.europa.ec.joinup.sd-dss:dss-xades", version.ref = "dss" }
+dss-jades = { module = "eu.europa.ec.joinup.sd-dss:dss-jades", version.ref = "dss" }
+dss-validation = { module = "eu.europa.ec.joinup.sd-dss:dss-validation", version.ref = "dss" }
+dss-utils-apache = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-apache-commons", version.ref = "dss" }
+dss-utils-guava = { module = "eu.europa.ec.joinup.sd-dss:dss-utils-google-guava", version.ref = "dss" }
+dss-xml-common = { module = "eu.europa.ec.joinup.sd-dss:dss-xml-common", version.ref = "dss" }
+
+[bundles]
+springTest = ["kotlin-test", "kotlin-test-junit", "spring-test", "reactor-test"]
+springBasics = ["reactor-kotlin", "kotlin-reflect", "kotlin-coroutines-reactor", "kotlin-logging", "injectapi"]
+springRest = ["spring-webflux", "jackson-kotlin"]
+
+[plugins]
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinAllOpen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }
+
+jandex = { id = "org.kordamp.gradle.jandex", version.ref = "jandex" }
+
+spring-kotlin = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-deps = { id = "io.spring.dependency-management", version.ref = "spring-deps-plugin" }
+
+license = { id = "com.github.jk1.dependency-license-report", version.ref = "license-plugin" }
