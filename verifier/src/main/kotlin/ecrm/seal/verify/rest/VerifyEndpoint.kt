@@ -8,11 +8,14 @@
 
 package ecrm.seal.verify.rest
 
+import ecrm.seal.verify.VerifierConfig
 import ecrm.seal.verify.dss.VerifierService
 import jakarta.inject.Inject
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
 import java.util.*
 
 @RestController
@@ -20,20 +23,33 @@ import java.util.*
 class VerifyEndpoint {
 
     @Inject
+    internal lateinit var config: VerifierConfig
+
+    @Inject
     lateinit var verifierService: VerifierService
 
     @PostMapping
-    fun verifyJades() {
-        val reports = verifierService.verifyJades("jadesData", "${UUID.randomUUID().toString()}.jws")
+    fun verifyJades(@RequestBody req: VerifyRequest): VerifyResponse {
+        val filename = req.filename ?: "${UUID.randomUUID()}.jws"
+        val reports = verifierService.verifyJades(
+            req.jadesData,
+            filename,
+            req.validationTime ?: Instant.now()
+        )
 
-        // We have 4 reports
-        // The diagnostic data which contains all used and static data
-        val diagnosticData = reports.diagnosticData
-        // The detailed report which is the result of the process of the diagnostic data and the validation policy
-        val detailedReport = reports.detailedReport
-        // The simple report is a summary of the detailed report (more user-friendly)
-        val simpleReport = reports.simpleReport
-        // The JAXB representation of the ETSI Validation report (ETSI TS 119 102-2)
-        val estiValidationReport = reports.etsiValidationReportJaxb
+        // calculate result
+        val overallResult = reports.etsiValidationReportJaxb.signatureValidationReport.asSequence()
+            .map { VerifyResult.fromMainIndication(it.signatureValidationStatus.mainIndication) }
+            .let { VerifyResult.calculateOverallResult(it) }
+
+        return VerifyResponse(
+            overallResult,
+            simpleReport = config.simpleReport.ifTrue { reports.xmlSimpleReport },
+            detailedReport = config.detailedReport.ifTrue { reports.xmlDetailedReport },
+            etsiReport = config.etsiReport.ifTrue { reports.xmlValidationReport },
+            diagnosticData = config.diagnosticData.ifTrue { reports.xmlDiagnosticData },
+        )
     }
 }
+
+private fun <T> Boolean.ifTrue(block: () -> T): T? = if (this) block() else null

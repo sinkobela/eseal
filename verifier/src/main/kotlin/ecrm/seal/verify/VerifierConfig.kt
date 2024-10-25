@@ -20,6 +20,11 @@ class VerifierConfig {
 
     lateinit var policyUrl: String
 
+    var simpleReport: Boolean = false
+    var detailedReport: Boolean = false
+    var etsiReport: Boolean = false
+    var diagnosticData: Boolean = false
+
     class Tsl {
         lateinit var lotlUrl: String
         lateinit var lotlSignerUrl: List<String>
