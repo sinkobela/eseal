@@ -10,6 +10,7 @@ package ecrm.seal.sign.rest
 
 data class SignRequest(
     val claims: Map<String, Any>,
+    val precedingJadesData: String? = null,
 )
 
 data class SignResponse(
