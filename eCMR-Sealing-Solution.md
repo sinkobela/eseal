@@ -120,6 +120,8 @@ The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, w
 - `seal` - Allows to seal an existing eCMR using a JAdES seal according to [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf).
    - The *sealing of the inital eCMR* takes place by considering the eCMR as *JWS Payload* according to [RFC 7515](https://datatracker.ietf.org/doc/html/rfc7515) and creating an attached/enveloping JAdES-B-B seal using the X.509-certificate of the eCMR-Service-Operator.
    - Any *subsequent eCMR* contains the hash value of the *previous eCMR* and is sealed in the same manner.
+     The hash value is contained as an additional element `preceding_eseal` within the ecMR.
+     The `preceding_eseal` element itself contains the hash algorithm as a JAdES Digest algorithm identifier (TS 119-182 Annex E) in the `alg` field and the digest value in the `digest` field.
 
    **TBD: The details of the seal(s) needs to be discussed (and possibly aligned with the data model authors). It should also be discussed, whether the sealing step advances the status of the eCRM within its lifecycle. **.
 
