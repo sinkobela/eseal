@@ -18,5 +18,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "ecmr-seal"
 
-//include("signer")
+include("signer")
 include("verifier")
