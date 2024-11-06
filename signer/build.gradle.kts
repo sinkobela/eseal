@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.dss.utils.apache)
     implementation(libs.dss.service)
     implementation(libs.dss.jades)
+    implementation(libs.dss.token)
 
     testImplementation(libs.bundles.springTest)
 }

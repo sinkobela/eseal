@@ -15,4 +15,19 @@ import org.springframework.stereotype.Component
 @ConfigurationProperties("ecmr.seal.sign")
 class SignerConfig {
 
+    lateinit var referenceDigestAlgorithm: String
+    lateinit var signatureDigestAlgorithm: String
+    var signatureEncryptionAlgorithm: String? = null
+
+    lateinit var keystoreType: KeystoreType
+    var keystorePath: String? = null
+    var keystorePassword: String? = null
+    lateinit var keyAlias: String
+    var keyPassword: String? = null
+}
+
+enum class KeystoreType {
+    PKCS11,
+    PKCS12,
+    JKS
 }

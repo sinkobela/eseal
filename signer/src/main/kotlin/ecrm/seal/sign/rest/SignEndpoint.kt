@@ -28,7 +28,7 @@ class SignEndpoint {
 
     @PostMapping
     fun signJades(@RequestBody req: SignRequest): SignResponse {
-        val jadesData = signer.sign(req.claims)
+        val jadesData = signer.sign(req.claims, req.precedingJadesData)
         return SignResponse(jadesData)
     }
 }
