@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ServerWebInputException
 import java.time.Instant
 import java.util.*
 
@@ -30,20 +31,46 @@ class VerifyEndpoint {
 
     @PostMapping
     fun verifyJades(@RequestBody req: VerifyRequest): VerifyResponse {
-        val filename = req.filename ?: "${UUID.randomUUID()}.jws"
-        val reports = verifierService.verifyJades(
-            req.jadesData,
-            filename,
-            req.validationTime ?: Instant.now()
-        )
+        // require at least one seal
+        if (req.eSeals.isEmpty()) {
+            throw ServerWebInputException("No eSeals provided")
+        }
 
-        // calculate result
-        val overallResult = reports.etsiValidationReportJaxb.signatureValidationReport.asSequence()
-            .map { VerifyResult.fromMainIndication(it.signatureValidationStatus.mainIndication) }
-            .let { VerifyResult.calculateOverallResult(it) }
+        // calculate following seals from root to child
+        val allReports = req.eSeals.reversed().fold(null as ESeal? to emptyList<VerificationReport>()) { (precedingSeal, reports), nextSeal ->
+            val nextReport = verifySeal(nextSeal, precedingSeal, req.validationTime)
+            nextSeal to reports + nextReport
+        }.second.reversed()
+
+        // calculate easily digestible result
+        val overallResult = allReports.calculateOverallResult()
 
         return VerifyResponse(
             overallResult,
+            reports = allReports
+        )
+    }
+
+    private fun verifySeal(current: ESeal, preceding: ESeal?, validationTime: Instant?): VerificationReport {
+        val filename = current.filename ?: "${UUID.randomUUID()}.jws"
+        val reports = verifierService.verifyJades(
+            current.jadesJwt,
+            filename,
+            validationTime ?: Instant.now()
+        ).getOrElse { return VerificationReport(SignatureVerifyResult.FAILED, LinkStatus.INVALID_REFERENCE) }
+
+        // check seal reference
+        val referenceResult =  verifierService.checkSealReference(current.jadesJwt, preceding?.jadesJwt)
+            .getOrElse { LinkStatus.INVALID_REFERENCE }
+
+        // calculate result
+        val overallResult = reports.etsiValidationReportJaxb.signatureValidationReport.asSequence()
+            .map { it.signatureValidationStatus.mainIndication.fromMainIndication() }
+            .calculateOverallResult()
+
+        return VerificationReport(
+            overallResult,
+            referenceResult = referenceResult,
             simpleReport = config.simpleReport.ifTrue { reports.xmlSimpleReport },
             detailedReport = config.detailedReport.ifTrue { reports.xmlDetailedReport },
             etsiReport = config.etsiReport.ifTrue { reports.xmlValidationReport },

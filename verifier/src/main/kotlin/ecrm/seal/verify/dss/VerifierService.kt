@@ -8,7 +8,12 @@
 
 package ecrm.seal.verify.dss
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.fasterxml.jackson.module.kotlin.readValue
+import ecrm.seal.verify.rest.LinkStatus
+import eu.europa.esig.dss.enumerations.DigestAlgorithm
 import eu.europa.esig.dss.enumerations.MimeType
+import eu.europa.esig.dss.jades.JWSCompactSerializationParser
 import eu.europa.esig.dss.model.InMemoryDocument
 import eu.europa.esig.dss.validation.SignedDocumentValidator
 import eu.europa.esig.dss.validation.reports.Reports
@@ -25,7 +30,7 @@ class VerifierService {
     @Inject
     internal lateinit var policyService: ValidationPolicyService
 
-    fun verifyJades(jadesData: String, filename: String, validationTime: Instant): Reports {
+    fun verifyJades(jadesData: String, filename: String, validationTime: Instant): Result<Reports> = runCatching {
         // load the document
         val document = InMemoryDocument(jadesData.byteInputStream(), filename, MimeType.fromMimeTypeString("application/jose"))
 
@@ -46,6 +51,52 @@ class VerifierService {
 
         // execute the validation
         val reports = documentValidator.validateDocument(policy)
-        return reports
+        reports
     }
+
+    fun checkSealReference(current: String, preceding: String?): Result<LinkStatus> = runCatching {
+        val currentJws = JWSCompactSerializationParser(InMemoryDocument(current.byteInputStream())).parse()
+        val currentClaims = currentJws.payload.toJsonObject()
+
+        when (val currentRef = getReferenceDigest(currentClaims).getOrThrow()) {
+            null -> {
+                if (preceding == null) {
+                    LinkStatus.VALID_NO_REFERENCE
+                } else {
+                    LinkStatus.MISSING_REFERENCE
+                }
+            }
+            else -> {
+                if (preceding == null) {
+                    LinkStatus.MISSING_REFERENCED_DATA
+                } else {
+                    val tokenHash = hashToken(preceding, currentRef.first)
+                    if (tokenHash.trim().lowercase() == currentRef.second.trim().lowercase()) {
+                        LinkStatus.VALID_REFERENCE
+                    } else {
+                        LinkStatus.INVALID_REFERENCE
+                    }
+                }
+            }
+        }
+
+    }
+
+    private fun String.toJsonObject(): Map<String, Any> {
+        return jacksonObjectMapper().readValue(this)
+    }
+
+    private fun getReferenceDigest(currentClaims: Map<String, Any>): Result<Pair<DigestAlgorithm, String>?> = runCatching {
+        (currentClaims["preceding_eseal"] as Map<*, *>?)?.let { reference ->
+            val alg = reference["alg"] as String
+            val digest = reference["digest"] as String
+            DigestAlgorithm.forJAdES(alg) to digest
+        }
+    }
+
+    private fun hashToken(tokenStr: String, alg: DigestAlgorithm): String {
+        val digest = alg.messageDigest.digest(tokenStr.trim().toByteArray())
+        return HexFormat.of().formatHex(digest)
+    }
+
 }

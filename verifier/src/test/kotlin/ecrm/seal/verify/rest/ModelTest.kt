@@ -23,7 +23,7 @@ class ModelTest {
     @ArgumentsSource(ResultArgProvider::class)
     fun `test result combination`(testData: ResultTestData) {
         assertEquals(
-            testData.expected, VerifyResult.calculateOverallResult(
+            testData.expected, SignatureVerifyResult.calculateOverallResult(
                 testData.data
             )
         )
@@ -31,8 +31,8 @@ class ModelTest {
 }
 
 data class ResultTestData(
-    val expected: VerifyResult,
-    val data: Sequence<VerifyResult>,
+    val expected: SignatureVerifyResult,
+    val data: Sequence<SignatureVerifyResult>,
 )
 
 private class ResultArgProvider : ArgumentsProvider {
@@ -40,44 +40,44 @@ private class ResultArgProvider : ArgumentsProvider {
         return Stream.of(
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.VALID,
-                    sequenceOf(VerifyResult.VALID)
+                    SignatureVerifyResult.VALID,
+                    sequenceOf(SignatureVerifyResult.VALID)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.INDETERMINATE,
-                    sequenceOf(VerifyResult.INDETERMINATE)
+                    SignatureVerifyResult.INDETERMINATE,
+                    sequenceOf(SignatureVerifyResult.INDETERMINATE)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.FAILED,
-                    sequenceOf(VerifyResult.FAILED)
+                    SignatureVerifyResult.FAILED,
+                    sequenceOf(SignatureVerifyResult.FAILED)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.FAILED,
-                    sequenceOf(VerifyResult.INDETERMINATE, VerifyResult.FAILED)
+                    SignatureVerifyResult.FAILED,
+                    sequenceOf(SignatureVerifyResult.INDETERMINATE, SignatureVerifyResult.FAILED)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.INDETERMINATE,
-                    sequenceOf(VerifyResult.VALID, VerifyResult.INDETERMINATE)
+                    SignatureVerifyResult.INDETERMINATE,
+                    sequenceOf(SignatureVerifyResult.VALID, SignatureVerifyResult.INDETERMINATE)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.FAILED,
-                    sequenceOf(VerifyResult.VALID, VerifyResult.INDETERMINATE, VerifyResult.FAILED)
+                    SignatureVerifyResult.FAILED,
+                    sequenceOf(SignatureVerifyResult.VALID, SignatureVerifyResult.INDETERMINATE, SignatureVerifyResult.FAILED)
                 )
             ),
             Arguments.of(
                 ResultTestData(
-                    VerifyResult.FAILED,
-                    sequenceOf(VerifyResult.INDETERMINATE, VerifyResult.FAILED, VerifyResult.VALID)
+                    SignatureVerifyResult.FAILED,
+                    sequenceOf(SignatureVerifyResult.INDETERMINATE, SignatureVerifyResult.FAILED, SignatureVerifyResult.VALID)
                 )
             ),
         )

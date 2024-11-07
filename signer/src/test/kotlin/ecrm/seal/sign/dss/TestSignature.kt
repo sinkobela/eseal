@@ -135,7 +135,7 @@ open class TestSignature {
         val jwtChild = signer.sign(newClaims, jwtPreceding)
 
         val key = tokenService.getSigningKey().certificate.publicKey
-        val validatedClaimsPreceding = validateJws(jwtChild, key)
+        val validatedClaimsPreceding = validateJws(jwtPreceding, key)
         val validatedClaimsChild = validateJws(jwtChild, key)
 
         // validate digest
