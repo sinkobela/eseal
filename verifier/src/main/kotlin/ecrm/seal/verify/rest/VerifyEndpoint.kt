@@ -10,6 +10,7 @@ package ecrm.seal.verify.rest
 
 import ecrm.seal.verify.VerifierConfig
 import ecrm.seal.verify.dss.VerifierService
+import ecrm.seal.verify.dss.overallResult
 import jakarta.inject.Inject
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -67,9 +68,7 @@ class VerifyEndpoint {
             .getOrElse { LinkStatus.INVALID_REFERENCE }
 
         // calculate result
-        val overallResult = reports.etsiValidationReportJaxb.signatureValidationReport.asSequence()
-            .map { it.signatureValidationStatus.mainIndication.fromMainIndication() }
-            .calculateOverallResult()
+        val overallResult = reports.overallResult()
 
         return VerificationReport(
             overallResult,

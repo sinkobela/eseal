@@ -11,6 +11,9 @@ package ecrm.seal.verify.dss
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import ecrm.seal.verify.rest.LinkStatus
+import ecrm.seal.verify.rest.SignatureVerifyResult
+import ecrm.seal.verify.rest.calculateOverallResult
+import ecrm.seal.verify.rest.fromMainIndication
 import eu.europa.esig.dss.enumerations.DigestAlgorithm
 import eu.europa.esig.dss.enumerations.MimeType
 import eu.europa.esig.dss.jades.JWSCompactSerializationParser
@@ -99,4 +102,11 @@ class VerifierService {
         return HexFormat.of().formatHex(digest)
     }
 
+}
+
+
+fun Reports.overallResult(): SignatureVerifyResult {
+    return this.etsiValidationReportJaxb.signatureValidationReport.asSequence()
+        .map { it.signatureValidationStatus.mainIndication.fromMainIndication() }
+        .calculateOverallResult()
 }
