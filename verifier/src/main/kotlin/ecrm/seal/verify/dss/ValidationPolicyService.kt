@@ -31,7 +31,7 @@ class ValidationPolicyService {
         getValidationPolicy()
     }
 
-    fun getValidationPolicy(): ValidationPolicy? {
+    fun getValidationPolicy(): ValidationPolicy {
         return ValidationPolicyFacade.newFacade().getValidationPolicy(policyData.inputStream())
     }
 }

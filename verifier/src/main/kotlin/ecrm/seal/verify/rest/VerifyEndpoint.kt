@@ -56,15 +56,16 @@ class VerifyEndpoint {
     }
 
     private fun verifySeal(current: ESeal, preceding: ESeal?, validationTime: Instant?): VerificationReport {
+        val valTime = validationTime ?: Instant.now()
         val filename = current.filename ?: "${UUID.randomUUID()}.jws"
         val reports = verifierService.verifyJades(
             current.jadesJwt,
             filename,
-            validationTime ?: Instant.now()
+            valTime
         ).getOrElse { return VerificationReport(SignatureVerifyResult.FAILED, LinkStatus.INVALID_REFERENCE) }
 
         // check seal reference
-        val referenceResult =  verifierService.checkSealReference(current.jadesJwt, preceding?.jadesJwt)
+        val referenceResult =  verifierService.checkSealReference(current.jadesJwt, preceding?.jadesJwt, valTime)
             .getOrElse { LinkStatus.INVALID_REFERENCE }
 
         // calculate result

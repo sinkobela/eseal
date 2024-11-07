@@ -65,6 +65,7 @@ enum class LinkStatus(@JsonValue val typeName: String) {
     VALID_REFERENCE("ValidReference"),
     VALID_NO_REFERENCE("ValidNoReference"),
     INVALID_REFERENCE("InvalidReference"),
+    UNACCEPTABLE_ALGORITHM("UnacceptableAlgorithm"),
     MISSING_REFERENCED_DATA("MissingReferencedData"),
     MISSING_REFERENCE("MissingReference"),
     ;
@@ -123,6 +124,7 @@ private fun LinkStatus.toSealResult(): SealVerifyResult {
         LinkStatus.VALID_REFERENCE -> SealVerifyResult.VALID
         LinkStatus.VALID_NO_REFERENCE -> SealVerifyResult.VALID
         LinkStatus.INVALID_REFERENCE -> SealVerifyResult.INVALID
+        LinkStatus.UNACCEPTABLE_ALGORITHM -> SealVerifyResult.INVALID
         LinkStatus.MISSING_REFERENCED_DATA -> SealVerifyResult.INVALID
         LinkStatus.MISSING_REFERENCE -> SealVerifyResult.INVALID
     }
