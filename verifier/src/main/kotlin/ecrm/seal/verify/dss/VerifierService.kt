@@ -63,7 +63,7 @@ class VerifierService {
 
     fun checkSealReference(current: String, preceding: String?, validationTime: Instant): Result<LinkStatus> = runCatching {
         val currentJws = JWSCompactSerializationParser(InMemoryDocument(current.byteInputStream())).parse()
-        val currentClaims = currentJws.payload.toJsonObject()
+        val currentClaims = currentJws.unverifiedPayload.toJsonObject()
 
         when (val currentRef = getReferenceDigest(currentClaims).getOrThrow()) {
             null -> {
