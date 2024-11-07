@@ -8,6 +8,7 @@
 
 package ecrm.seal.verify.utils
 
+import java.io.File
 import java.net.URI
 
 const val CLASSPATH_PREFIX = "classpath://"
@@ -20,8 +21,14 @@ object Utils {
                 inputStream?.readAllBytes()
                     ?: throw IllegalArgumentException("Classpath resource not found: $cpPath")
             }
+        } else if (isFilePath(url)) {
+            File(url).toURI().toURL().openStream().readAllBytes()
         } else {
             URI.create(url).toURL().openStream().readAllBytes()
         }
+    }
+
+    private fun isFilePath(url: String): Boolean {
+        return File(url).exists()
     }
 }
