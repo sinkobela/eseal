@@ -23,9 +23,7 @@ class ModelTest {
     @ArgumentsSource(ResultArgProvider::class)
     fun `test result combination`(testData: ResultTestData) {
         assertEquals(
-            testData.expected, SignatureVerifyResult.calculateOverallResult(
-                testData.data
-            )
+            testData.expected, testData.data.calculateOverallResult()
         )
     }
 }
