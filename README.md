@@ -17,11 +17,12 @@ Tests can be skipped, by excluding the test step.
 ./gradlew build -x test
 ```
 
-The signer and verifier can be run using the following commands:
+A spring configuration suitable for a development environment is available in the signer and verifier directory.
+The signer and verifier can be run with this profile by using the following commands:
 
 ```bash
-./gradlew :verifier:bootRun
-./gradlew :signer:bootRun
+./gradlew :verifier:bootRunDev
+./gradlew :signer:bootRunDev
 ```
 
 The applications can be packaged into a fat-jar by using the following command:
