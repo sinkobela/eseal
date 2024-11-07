@@ -8,6 +8,8 @@ dependencies {
     implementation(libs.bundles.springBasics)
     implementation(libs.bundles.springRest)
 
+    implementation(libs.springdoc.openapi)
+
     implementation(libs.dss.utils.apache)
     implementation(libs.dss.service)
     implementation(libs.dss.jades)

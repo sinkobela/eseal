@@ -7,6 +7,7 @@ logback = "1.5+"
 
 spring-boot = "3.3.4"
 spring-deps-plugin = "1.1.6"
+springdoc = "2.6.0"
 
 jandex = "2.0.0"
 
@@ -32,6 +33,7 @@ kotlin-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializat
 spring-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
 reactor-kotlin = { module = "io.projectreactor.kotlin:reactor-kotlin-extensions" }
 injectapi = { module = "jakarta.inject:jakarta.inject-api" }
+springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-ui", version.ref = "springdoc" }
 
 # test
 spring-test = { module = "org.springframework.boot:spring-boot-starter-test" }
