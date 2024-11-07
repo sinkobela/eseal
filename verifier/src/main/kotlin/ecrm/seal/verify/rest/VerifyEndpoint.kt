@@ -29,15 +29,18 @@ class VerifyEndpoint {
     @Inject
     lateinit var verifierService: VerifierService
 
-    @PostMapping
+    @PostMapping(
+        consumes = ["application/json"],
+        produces = ["application/json"],
+    )
     fun verifyJades(@RequestBody req: VerifyRequest): VerifyResponse {
         // require at least one seal
-        if (req.eSeals.isEmpty()) {
+        if (req.seals.isEmpty()) {
             throw ServerWebInputException("No eSeals provided")
         }
 
         // calculate following seals from root to child
-        val allReports = req.eSeals.reversed().fold(null as ESeal? to emptyList<VerificationReport>()) { (precedingSeal, reports), nextSeal ->
+        val allReports = req.seals.reversed().fold(null as ESeal? to emptyList<VerificationReport>()) { (precedingSeal, reports), nextSeal ->
             val nextReport = verifySeal(nextSeal, precedingSeal, req.validationTime)
             nextSeal to reports + nextReport
         }.second.reversed()

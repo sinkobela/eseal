@@ -8,6 +8,7 @@
 
 package ecrm.seal.verify.rest
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonValue
 import eu.europa.esig.dss.enumerations.Indication
 import java.time.Instant
@@ -17,7 +18,8 @@ data class VerifyRequest(
      * The eSeal and predecessors if they exist.
      * The predecessors must be in the ordered from latest to oldest.
      */
-    val eSeals: List<ESeal>,
+    @JsonProperty("eSeals")
+    val seals: List<ESeal>,
     /**
      * The time to use for validation.
      * If not present, the current time will be used.
