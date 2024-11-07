@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/seal/verify")
+@RequestMapping("/seal/sign")
 class SignEndpoint {
 
     @Inject
@@ -26,9 +26,12 @@ class SignEndpoint {
     @Inject
     lateinit var signer: SignerService
 
-    @PostMapping
+    @PostMapping(
+        consumes = ["application/json"],
+        produces = ["application/json"],
+    )
     fun signJades(@RequestBody req: SignRequest): SignResponse {
-        val jadesData = signer.sign(req.claims, req.precedingJadesData)
+        val jadesData = signer.sign(req.claims, req.precedingJadesSeal)
         return SignResponse(jadesData)
     }
 }
