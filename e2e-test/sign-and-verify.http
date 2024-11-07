@@ -1,0 +1,30 @@
+### sign initial token
+{{
+    $global.sealId1=crypto.randomUUID();
+}}
+POST {{signer_url}}/seal/sign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "claims": {
+    "id": "{{$guid}}"
+  }
+}
+
+{{
+    $global.sealJwt1=response.parsedBody.jadesSeal;
+}}
+
+### verify token
+POST {{verifier_url}}/seal/verify
+Content-Type: application/json
+
+{
+  "eSeals": [
+    {
+      "jadesJwt": "{{$global.sealJwt1}}",
+      "filename": "{{$global.sealId1}}.jwt"
+    }
+  ]
+}
