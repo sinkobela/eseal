@@ -25,6 +25,23 @@ data class VerifyRequest(
      * If not present, the current time will be used.
      */
     val validationTime: Instant? = null,
+
+    /**
+     * Overwrite default setting for report include (Simple Report).
+     */
+    val includeSimpleReport: Boolean? = null,
+    /**
+     * Overwrite default setting for report include (Detailed Report).
+     */
+    val includeDetailedReport: Boolean? = null,
+    /**
+     * Overwrite default setting for report include (ETSI Report).
+     */
+    val includeEtsiReport: Boolean? = null,
+    /**
+     * Overwrite default setting for report include (Diagnostic Data).
+     */
+    val includeDiagnosticData: Boolean?  = null,
 )
 
 data class ESeal(

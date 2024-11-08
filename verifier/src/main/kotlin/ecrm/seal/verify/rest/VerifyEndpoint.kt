@@ -42,7 +42,7 @@ class VerifyEndpoint {
 
         // calculate following seals from root to child
         val allReports = req.seals.reversed().fold(null as ESeal? to emptyList<VerificationReport>()) { (precedingSeal, reports), nextSeal ->
-            val nextReport = verifySeal(nextSeal, precedingSeal, req.validationTime)
+            val nextReport = verifySeal(req, nextSeal, precedingSeal, req.validationTime)
             nextSeal to reports + nextReport
         }.second.reversed()
 
@@ -55,7 +55,7 @@ class VerifyEndpoint {
         )
     }
 
-    private fun verifySeal(current: ESeal, preceding: ESeal?, validationTime: Instant?): VerificationReport {
+    private fun verifySeal(req: VerifyRequest, current: ESeal, preceding: ESeal?, validationTime: Instant?): VerificationReport {
         val valTime = validationTime ?: Instant.now()
         val filename = current.filename ?: "${UUID.randomUUID()}.jws"
         val reports = verifierService.verifyJades(
@@ -74,12 +74,24 @@ class VerifyEndpoint {
         return VerificationReport(
             overallResult,
             referenceResult = referenceResult,
-            simpleReport = config.simpleReport.ifTrue { reports.xmlSimpleReport },
-            detailedReport = config.detailedReport.ifTrue { reports.xmlDetailedReport },
-            etsiReport = config.etsiReport.ifTrue { reports.xmlValidationReport },
-            diagnosticData = config.diagnosticData.ifTrue { reports.xmlDiagnosticData },
+            simpleReport = config.simpleReport.ifTrue(req.includeSimpleReport) { reports.xmlSimpleReport },
+            detailedReport = config.detailedReport.ifTrue(req.includeDetailedReport) { reports.xmlDetailedReport },
+            etsiReport = config.etsiReport.ifTrue(req.includeEtsiReport) { reports.xmlValidationReport },
+            diagnosticData = config.diagnosticData.ifTrue(req.includeDiagnosticData) { reports.xmlDiagnosticData },
         )
     }
 }
 
-private fun <T> Boolean.ifTrue(block: () -> T): T? = if (this) block() else null
+
+/**
+ * Execute block if the boolean is true, otherwise return null.
+ * The boolean can be overridden by the provided override parameter.
+ */
+private fun <T> Boolean.ifTrue(override: Boolean? = null, block: () -> T): T? {
+    val decisionVar = override ?: this
+    return if (decisionVar) {
+        block()
+    } else {
+        null
+    }
+}

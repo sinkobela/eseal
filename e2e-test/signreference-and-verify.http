@@ -59,7 +59,11 @@ Accept: application/json
       "jadesJwt": "{{$global.sealJwt1}}",
       "filename": "{{$global.sealId1}}-root.jwt"
     }
-  ]
+  ],
+  "includeSimpleReport": true,
+  "includeDetailedReport": false,
+  "includeEtsiReport": false,
+  "includeDiagnosticData": false
 }
 
 ?? status == 200
