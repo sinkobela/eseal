@@ -11,15 +11,22 @@ package ecrm.seal.verify.dss
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import ecrm.seal.verify.rest.LinkStatus
+import ecrm.seal.verify.rest.SignatureVerifyResult
+import ecrm.seal.verify.rest.calculateOverallResult
+import ecrm.seal.verify.rest.fromMainIndication
 import eu.europa.esig.dss.enumerations.DigestAlgorithm
 import eu.europa.esig.dss.enumerations.MimeType
 import eu.europa.esig.dss.jades.JWSCompactSerializationParser
 import eu.europa.esig.dss.model.InMemoryDocument
+import eu.europa.esig.dss.policy.DateUtils
+import eu.europa.esig.dss.policy.ValidationPolicy
 import eu.europa.esig.dss.validation.SignedDocumentValidator
 import eu.europa.esig.dss.validation.reports.Reports
 import jakarta.inject.Inject
 import org.springframework.stereotype.Service
+import java.text.DateFormat
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
@@ -54,9 +61,9 @@ class VerifierService {
         reports
     }
 
-    fun checkSealReference(current: String, preceding: String?): Result<LinkStatus> = runCatching {
+    fun checkSealReference(current: String, preceding: String?, validationTime: Instant): Result<LinkStatus> = runCatching {
         val currentJws = JWSCompactSerializationParser(InMemoryDocument(current.byteInputStream())).parse()
-        val currentClaims = currentJws.payload.toJsonObject()
+        val currentClaims = currentJws.unverifiedPayload.toJsonObject()
 
         when (val currentRef = getReferenceDigest(currentClaims).getOrThrow()) {
             null -> {
@@ -70,11 +77,16 @@ class VerifierService {
                 if (preceding == null) {
                     LinkStatus.MISSING_REFERENCED_DATA
                 } else {
-                    val tokenHash = hashToken(preceding, currentRef.first)
-                    if (tokenHash.trim().lowercase() == currentRef.second.trim().lowercase()) {
-                        LinkStatus.VALID_REFERENCE
+                    val policy = policyService.getValidationPolicy()
+                    if (isHashAlgoAcceptable(currentRef.first, policy, validationTime)) {
+                        val tokenHash = hashToken(preceding, currentRef.first)
+                        if (tokenHash.trim().lowercase() == currentRef.second.trim().lowercase()) {
+                            LinkStatus.VALID_REFERENCE
+                        } else {
+                            LinkStatus.INVALID_REFERENCE
+                        }
                     } else {
-                        LinkStatus.INVALID_REFERENCE
+                        LinkStatus.UNACCEPTABLE_ALGORITHM
                     }
                 }
             }
@@ -99,4 +111,20 @@ class VerifierService {
         return HexFormat.of().formatHex(digest)
     }
 
+    private fun isHashAlgoAcceptable(usedAlg: DigestAlgorithm, policy: ValidationPolicy, validationTime: Instant): Boolean {
+        val usedAlgName = usedAlg.getName()
+        val isAcceptable = policy.cryptographic.acceptableDigestAlgo.algos.any { it.value == usedAlgName }
+        val dateFormat = policy.cryptographic.algoExpirationDate.format
+        val isExpired = policy.cryptographic.algoExpirationDate.algos.filter { it.value == usedAlgName }
+            .any { validationTime.isAfter(DateUtils.parseDate(dateFormat, it.date).toInstant()) }
+        return isAcceptable && !isExpired
+    }
+
+}
+
+
+fun Reports.overallResult(): SignatureVerifyResult {
+    return this.etsiValidationReportJaxb.signatureValidationReport.asSequence()
+        .map { it.signatureValidationStatus.mainIndication.fromMainIndication() }
+        .calculateOverallResult()
 }

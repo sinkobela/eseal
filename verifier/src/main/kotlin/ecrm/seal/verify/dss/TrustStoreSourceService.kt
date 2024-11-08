@@ -49,6 +49,7 @@ class TrustStoreSourceService : TrustSourceService {
     override fun getTrustSources(): ListCertificateSource {
         // Create an instance of a trusted certificate source
         val trustedCertSource = CommonTrustedCertificateSource()
+        trustedCertSource.importAsTrusted(loadKeystore())
         return ListCertificateSource(trustedCertSource)
     }
 

@@ -9,13 +9,9 @@ kotlin {
             useCompileClasspathVersions()
         }
     }
-    compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
-    }
     jvmToolchain {
         languageVersion = JavaLanguageVersion.of(javaToolchain)
     }
-    //java.targetCompatibility = JavaVersion.valueOf("11")
 }
 
 
@@ -29,5 +25,8 @@ tasks.withType<Test> {
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-    compilerOptions.javaParameters = true
+    compilerOptions {
+        progressiveMode = true
+        javaParameters = true
+    }
 }

@@ -10,6 +10,7 @@ package ecrm.seal.verify.rest
 
 import ecrm.seal.verify.VerifierConfig
 import ecrm.seal.verify.dss.VerifierService
+import ecrm.seal.verify.dss.overallResult
 import jakarta.inject.Inject
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -55,21 +56,20 @@ class VerifyEndpoint {
     }
 
     private fun verifySeal(current: ESeal, preceding: ESeal?, validationTime: Instant?): VerificationReport {
+        val valTime = validationTime ?: Instant.now()
         val filename = current.filename ?: "${UUID.randomUUID()}.jws"
         val reports = verifierService.verifyJades(
             current.jadesJwt,
             filename,
-            validationTime ?: Instant.now()
+            valTime
         ).getOrElse { return VerificationReport(SignatureVerifyResult.FAILED, LinkStatus.INVALID_REFERENCE) }
 
         // check seal reference
-        val referenceResult =  verifierService.checkSealReference(current.jadesJwt, preceding?.jadesJwt)
+        val referenceResult =  verifierService.checkSealReference(current.jadesJwt, preceding?.jadesJwt, valTime)
             .getOrElse { LinkStatus.INVALID_REFERENCE }
 
         // calculate result
-        val overallResult = reports.etsiValidationReportJaxb.signatureValidationReport.asSequence()
-            .map { it.signatureValidationStatus.mainIndication.fromMainIndication() }
-            .calculateOverallResult()
+        val overallResult = reports.overallResult()
 
         return VerificationReport(
             overallResult,
