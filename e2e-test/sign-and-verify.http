@@ -1,24 +1,35 @@
-### sign initial token
+### init data
 {{
-    $global.sealId1=crypto.randomUUID();
+    $global.sealId1 = crypto.randomUUID();
+    $global.claims1 = {
+        id: `${$global.claims1}`
+    };
 }}
+
+### sign initial token
 POST {{signer_url}}/seal/sign
 Content-Type: application/json
 Accept: application/json
 
 {
-  "claims": {
-    "id": "{{$guid}}"
-  }
+  "claims": {{$global.claims1}}
 }
 
+?? status == 200
+
 {{
-    $global.sealJwt1=response.parsedBody.jadesSeal;
+    $global.sealJwt1 = response.parsedBody.jadesSeal;
 }}
 
 ### verify token
 POST {{verifier_url}}/seal/verify
 Content-Type: application/json
+Accept: application/json
+
+?? status == 200
+?? body result == Valid
+?? js response.parsedBody.reports[0].signatureResult == Valid
+?? js response.parsedBody.reports[0].referenceResult == ValidNoReference
 
 {
   "eSeals": [

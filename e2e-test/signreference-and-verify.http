@@ -1,0 +1,70 @@
+### setup
+{{
+    $global.sealId1 = crypto.randomUUID();
+    $global.claims1 = {
+        id: `${$global.claims1}`
+    };
+    $global.claims2 = {
+        id: `${$global.claims1}`,
+        processed_by: "The Delivery Guy"
+    };
+}}
+
+
+### sign initial token
+POST {{signer_url}}/seal/sign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "claims": {{$global.claims1}}
+}
+
+?? status == 200
+
+{{
+    $global.sealJwt1 = response.parsedBody.jadesSeal;
+}}
+
+
+### sign second token
+POST {{signer_url}}/seal/sign
+Content-Type: application/json
+Accept: application/json
+
+{
+  "claims": {{$global.claims2}},
+  "precedingJadesSeal": "{{$global.sealJwt1}}"
+}
+
+?? status == 200
+
+{{
+    $global.sealJwt2 = response.parsedBody.jadesSeal;
+}}
+
+
+### verify token
+POST {{verifier_url}}/seal/verify
+Content-Type: application/json
+Accept: application/json
+
+{
+  "eSeals": [
+    {
+      "jadesJwt": "{{$global.sealJwt2}}",
+      "filename": "{{$global.sealId1}}-child.jwt"
+    },
+    {
+      "jadesJwt": "{{$global.sealJwt1}}",
+      "filename": "{{$global.sealId1}}-root.jwt"
+    }
+  ]
+}
+
+?? status == 200
+?? body result == Valid
+?? js response.parsedBody.reports[0].signatureResult == Valid
+?? js response.parsedBody.reports[0].referenceResult == ValidReference
+?? js response.parsedBody.reports[1].signatureResult == Valid
+?? js response.parsedBody.reports[1].referenceResult == ValidNoReference
