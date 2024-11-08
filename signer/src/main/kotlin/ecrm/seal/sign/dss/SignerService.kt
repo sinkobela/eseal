@@ -68,6 +68,7 @@ class SignerService {
         params.encryptionAlgorithm = sigAlg.encryptionAlgorithm
         params.digestAlgorithm = sigAlg.digestAlgorithm
         params.signingCertificate = signKey.certificate
+        params.certificateChain = signKey.certificateChain.asList()
 
         // build tbs document
         val tbsDoc = buildTbsDocument(claims, precedingJadesData, refDigestAlg)
