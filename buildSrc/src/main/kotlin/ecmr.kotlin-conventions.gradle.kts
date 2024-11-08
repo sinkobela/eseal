@@ -10,7 +10,6 @@ kotlin {
         }
     }
     compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
         progressiveMode = true
     }
     jvmToolchain {
