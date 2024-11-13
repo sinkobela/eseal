@@ -11,6 +11,11 @@ package ecrm.seal.verify.rest
 import ecrm.seal.verify.VerifierConfig
 import ecrm.seal.verify.dss.VerifierService
 import ecrm.seal.verify.dss.overallResult
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.responses.ApiResponses
 import jakarta.inject.Inject
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -30,6 +35,22 @@ class VerifyEndpoint {
     @Inject
     lateinit var verifierService: VerifierService
 
+    @Operation(
+        summary = "Verifies an eSeal and it's predecessors.",
+        description = "Verifies an eSeal and it's predecessors. " +
+            "While each eSeal will be verified individually, the verification will indicate failures if not all preceding eSeals are provided. " +
+            "The eSeals must be provided in the order from latest to oldest.",
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(
+                responseCode = "200",
+                description = "Verification result of the eSeals",
+                content = [Content(mediaType = "application/json", schema = Schema(implementation = VerifyResponse::class))],
+            ),
+            // TODO: add error responses
+        ]
+    )
     @PostMapping(
         consumes = ["application/json"],
         produces = ["application/json"],
