@@ -2,6 +2,8 @@
 
 The eCMR eSeal consists of a signing and a verification service for eCMR eSeals.
 
+Documentation for the configuration and operation is available for the [Signer](SIGNER.md) and [Verifier](VERIFIER.md).
+
 # Build
 
 The eCMR eSeal is built using Gradle.

@@ -15,7 +15,6 @@ import eu.europa.esig.dss.jades.JAdESSignatureParameters
 import eu.europa.esig.dss.jades.signature.JAdESService
 import eu.europa.esig.dss.model.InMemoryDocument
 import eu.europa.esig.dss.token.DSSPrivateKeyEntry
-import eu.europa.esig.dss.token.predicate.ValidAtTimeKeyEntryPredicate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import jakarta.inject.Inject
@@ -25,7 +24,6 @@ import java.security.interfaces.ECPublicKey
 import java.security.interfaces.EdECPublicKey
 import java.security.spec.ECGenParameterSpec
 import java.util.HexFormat
-import java.util.function.Predicate
 
 private val log = KotlinLogging.logger {  }
 

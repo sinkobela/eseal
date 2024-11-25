@@ -20,10 +20,15 @@ class SignerConfig {
     var signatureEncryptionAlgorithm: String? = null
 
     lateinit var keystoreType: KeystoreType
-    var keystorePath: String? = null
+    lateinit var keystorePath: String
     var keystorePassword: String? = null
     lateinit var keyAlias: String
     var keyPassword: String? = null
+
+    // PKCS11 specific
+    var keySlotId: Int = 0
+    var keySlotListIndex: Int = -1
+    var extraPkcs11Config: String? = null
 }
 
 enum class KeystoreType {

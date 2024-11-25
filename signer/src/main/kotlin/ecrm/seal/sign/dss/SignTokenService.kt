@@ -10,20 +10,13 @@ package ecrm.seal.sign.dss
 
 import ecrm.seal.sign.KeystoreType
 import ecrm.seal.sign.SignerConfig
-import eu.europa.esig.dss.token.AbstractKeyStoreTokenConnection
-import eu.europa.esig.dss.token.DSSPrivateKeyEntry
-import eu.europa.esig.dss.token.JKSSignatureToken
-import eu.europa.esig.dss.token.Pkcs11SignatureToken
-import eu.europa.esig.dss.token.Pkcs12SignatureToken
+import eu.europa.esig.dss.token.*
 import eu.europa.esig.dss.token.predicate.ValidAtTimeKeyEntryPredicate
 import jakarta.annotation.PostConstruct
 import jakarta.inject.Inject
 import org.springframework.stereotype.Service
 import java.security.KeyStore
 import java.util.function.Predicate
-import kotlin.io.path.Path
-import kotlin.io.path.absolute
-import kotlin.io.path.pathString
 
 @Service
 class SignTokenService {
@@ -37,17 +30,17 @@ class SignTokenService {
 
     @PostConstruct
     internal fun init() {
-        println(Path(".").absolute().pathString)
+        val pw = KeyStore.PasswordProtection(config.keystorePassword?.toCharArray())
         _token = when (config.keystoreType) {
             KeystoreType.PKCS11 -> {
-                Pkcs11SignatureToken(config.keystorePath!!)
-                TODO()
+                val pwc = PrefilledPasswordCallback(pw)
+                Pkcs11SignatureToken(config.keystorePath, pwc, config.keySlotId, config.keySlotListIndex, config.extraPkcs11Config)
             }
             KeystoreType.PKCS12 -> {
-                Pkcs12SignatureToken(config.keystorePath!!, KeyStore.PasswordProtection(config.keystorePassword?.toCharArray()))
+                Pkcs12SignatureToken(config.keystorePath, pw)
             }
             KeystoreType.JKS -> {
-                JKSSignatureToken(config.keystorePath!!, KeyStore.PasswordProtection(config.keystorePassword?.toCharArray()))
+                JKSSignatureToken(config.keystorePath, pw)
             }
         }
         _token.setKeyEntryPredicate(getKeyPredicate())
