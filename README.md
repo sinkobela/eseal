@@ -4,6 +4,18 @@ The eCMR eSeal consists of a signing and a verification service for eCMR eSeals.
 
 Documentation for the configuration and operation is available for the [Signer](SIGNER.md) and [Verifier](VERIFIER.md).
 
+
+# Quickstart
+
+The images are published with versions and as latest under the following names:
+- `git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/signer:latest`
+- `git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/verifier:latest`
+
+An example config with self signed keystores is runnable via docker compose.
+By executing `docker-compose up` in the root directory, the signer and verifier will be started on ports `8090` and `8091` respectively.
+Please refer to the [Signer](SIGNER.md) and [Verifier](VERIFIER.md) docs for further configuration.
+
+
 # Build
 
 The eCMR eSeal is built using Gradle.
@@ -39,12 +51,14 @@ Or build a docker image by using the following command:
 ./gradlew bootBuildImage
 ```
 
-## License
+
+# License
 
 Licensed under the Open Logistics Foundation License 1.3.
 For details on the licensing terms, see the LICENSE file.
 
-## License Report
+
+# License Report
 
 The gradle build has the ability to generate a report of the used licenses.
 The output of either the report and the license check can be found in the `build/reports/dependency-license` directory.
