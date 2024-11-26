@@ -1,0 +1,32 @@
+services:
+  signer:
+    image: git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/signer:latest
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./signer/src/test/resources/test_ks.p12:/data/ks.p12
+    environment:
+      ECMR_SEAL_SIGN_KEYSTORETYPE: PKCS12
+      ECMR_SEAL_SIGN_KEYSTOREPATH: /data/ks.p12
+      ECMR_SEAL_SIGN_KEYSTOREPASSWORD: 123456
+      ECMR_SEAL_SIGN_KEYALIAS: ecmr_test_signer1
+      ECMR_SEAL_SIGN_KEYPASSWORD: 12345
+
+  verifier:
+    image: git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/verifier:latest
+    ports:
+      - "8091:8080"
+    volumes:
+      - ./verifier/src/test/resources/sig-policy-test.xml:/data/sig-policy.xml
+      - ./verifier/src/test/resources/test_truststore.jks:/data/truststore.jks
+      - tsl-data:/tsl-data
+    environment:
+      ECMR_SEAL_VERIFY_TSL_CACHEPATH: /tsl-data
+      ECMR_SEAL_VERIFY_POLICYURL: /data/sig-policy.xml
+      ECMR_SEAL_VERIFY_TRUSTSOURCE: TrustStore
+      ECMR_SEAL_VERIFY_TRUSTSTORE_URL: /data/truststore.jks
+      ECMR_SEAL_VERIFY_TRUSTSTORE_TYPE: JKS
+      ECMR_SEAL_VERIFY_TRUSTSTORE_PASSWORD: 123456
+
+volumes:
+  tsl-data:
