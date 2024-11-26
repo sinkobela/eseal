@@ -7,9 +7,14 @@ publishing {
         create<MavenPublication>("mavenJava") {
             // Include the artifacts from the jar, javadocJar and sourcesJar tasks
             artifact(tasks.named("bootJar"))
+            System.getenv("CI_COMMIT_TAG")?.let { tagStr ->
+                // if we have a release tag, override the version
+                if ("^v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?\$".toRegex().matches(tagStr)) {
+                    version = tagStr.removePrefix("v")
+                }
+            }
 
             versionMapping {
-
                 usage("java-api") {
                     fromResolutionOf("runtimeClasspath")
                 }
