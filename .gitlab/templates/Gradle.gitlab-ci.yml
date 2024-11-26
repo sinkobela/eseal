@@ -1,0 +1,165 @@
+# This template file defines jobs related to Maven projects using Java.
+
+variables:
+  # IMPORTANT: Variables that are defined using variable expansion cannot be use in `rules:if` and
+  # `rules:changes` clauses. Therefore, variables defined in this template file and used in
+  # `rules:if` or `rules:changes` clauses, among others, explicitly don't make use of variable
+  # expansion. These variables are marked with [RULES]. Care must be taken when overriding these
+  # variables. Otherwise, some predefined rules may not work as intended.
+
+  ##################################################################################################
+  # Definition of variables for general configuration of the pipeline jobs and the tools used
+  # with them.
+  # These variables are not intended to be overridden by jobs extending the job templates.
+  ##################################################################################################
+  # As of Maven 3.3.0 instead of this you may define these options in `.sh ./gradlew/maven.config` so the
+  # same config is used when running from the command line.
+  # `installAtEnd` and `deployAtEnd` are only effective with recent version of the corresponding
+  # plugins.
+  GRADLE_CLI_OPTS: ""
+  # The key for identifying the cache for downloaded dependencies.
+  GRADLE_CACHE_KEY: gradle-cache-key
+  # Path for caching downloaded dependencies relative to the directory the project is cloned to
+  # (i.e. relative to ${CI_PROJECT_DIR})
+  GRADLE_CACHE_PATH: .gradle
+  # This will suppress any download for dependencies and plugins or upload messages which would
+  # clutter the console log.
+  # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to
+  # make this work.
+  # Note: This variable is used directly by Maven and does not otherwise appear in this template.
+  GRADLE_OPTS: ""
+  GRADLE_JAVA_DOCKER_IMAGE: docker.io/gradle:8.11.1-jdk21-alpine
+
+  # Docker DIND config
+  DOCKER_DIND_IMAGE: docker.io/docker:27-dind
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+  ##################################################################################################
+  # Definition of variables for project-specific configuration of the pipeline jobs.
+  # These variables can be overridden as needed by jobs extending the job templates.
+  ##################################################################################################
+  # Path to the project directory (relative to ${CI_PROJECT_DIR}).
+  # Can either be empty or has to end with a `/`.
+  PROJECT_DIR: ""
+  # The name to use for the project in SonarQube.
+  ENFORCE_QA_ON_DEFAULT_BRANCH: "false"
+  # Path to the reference file containing all third-party licenses.
+  REFERENCE_LICENSES_FILE: "third-party-licenses/third-party-licenses.csv"
+  # Path to the generated file containing all third-party licenses (i.e. the output of the
+  # license plugin used).
+  GENERATED_LICENSES_FILE: "build/generated/sources/license/third-party-licenses.csv"
+  # Whether the project is a Maven multi-module project. This is relevant for the execution of some
+  # Maven goals.
+  MULTI_MODULE_PROJECT: "false"
+
+# Job template for compiling the source code and packaging it in its distributable format.
+.gradle-java-build:
+  image: ${GRADLE_JAVA_DOCKER_IMAGE}
+  cache:
+    key: ${GRADLE_CACHE_KEY}
+    paths:
+      - "${GRADLE_CACHE_PATH}"
+  script:
+    # Output environment variables used in this job. (Can be useful for debugging.)
+    - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
+    - echo "PROJECT_DIR=${PROJECT_DIR}"
+    - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
+    - sh ./gradlew ${GRADLE_CLI_OPTS} clean build -x test
+  artifacts:
+    # Save the files produced by this job as job artifacts and allow jobs in subsequent stages to
+    # download them.
+    paths:
+      # Target path for 'single-module' Maven project.
+      - "${PROJECT_DIR}build/"
+      # Target path for multi-module Maven project.
+      - "${PROJECT_DIR}**/build/"
+    expire_in: 1 week
+  rules:
+    # The build is never allowed to fail.
+    - when: on_success
+      allow_failure: false
+  tags:
+    - ecmr
+
+# Job template for running unit and integration tests.
+.gradle-java-test:
+  image: ${GRADLE_JAVA_DOCKER_IMAGE}
+  cache:
+    key: ${GRADLE_CACHE_KEY}
+    paths:
+      - "${GRADLE_CACHE_PATH}"
+  script:
+    # Output environment variables used in this job. (Can be useful for debugging.)
+    - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
+    - echo "PROJECT_DIR=${PROJECT_DIR}"
+    - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
+    - sh ./gradlew ${GRADLE_CLI_OPTS} test
+  artifacts:
+    when: always
+    # Save the files produced by this job as job artifacts and allow jobs in subsequent stages to
+    # download them.
+    paths:
+      # Target path for 'single-module' Maven project.
+      - "${PROJECT_DIR}build/"
+      # Target path for multi-module Maven project.
+      - "${PROJECT_DIR}**/build/"
+    reports:
+      junit: "${PROJECT_DIR}**/build/test-results/test/TEST-*.xml"
+      coverage_report:
+        coverage_format: cobertura
+        path: "${PROJECT_DIR}**/build/reports/jacoco/test/jacocoTestReport.xml"
+    expire_in: 1 week
+  rules:
+    # Tests are never allowed to fail.
+    - when: on_success
+      allow_failure: false
+  tags:
+    - ecmr
+
+# Job template for deploying project artifacts to a package registry.
+# To deploy packages from CI, create a ci_settings.xml file.
+# For deploying packages to GitLab's Package Registry, see
+# https://docs.gitlab.com/ee/user/packages/maven_repository/#create-maven-packages-with-gitlab-cicd.
+.gradle-java-archive:
+  image: ${GRADLE_JAVA_DOCKER_IMAGE}
+  cache:
+    key: ${GRADLE_CACHE_KEY}
+    paths:
+      - "${GRADLE_CACHE_PATH}"
+  script:
+    # Output environment variables used in this job. (Can be useful for debugging.)
+    - echo "CI_SETTINGS_PATH=${CI_SETTINGS_PATH}"
+    - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
+    - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
+    - sh ./gradlew ${GRADLE_CLI_OPTS} bootJar -x test
+    - sh ./gradlew ${GRADLE_CLI_OPTS} publish
+  #rules:
+  #  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      # This is allowed to fail so that default branch pipelines can be repeated
+  #    allow_failure: true
+  tags:
+    - ecmr
+
+# Job template for publishing spring OCI images
+.gradle-image-publish:
+  image: ${GRADLE_JAVA_DOCKER_IMAGE}
+  services:
+    - name: ${DOCKER_DIND_IMAGE}
+      alias: docker
+  cache:
+    key: ${GRADLE_CACHE_KEY}
+    paths:
+      - "${GRADLE_CACHE_PATH}"
+  script:
+    # Output environment variables used in this job. (Can be useful for debugging.)
+    - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
+    - echo "PROJECT_DIR=${PROJECT_DIR}"
+    - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
+    - sh ./gradlew ${GRADLE_CLI_OPTS} bootBuildImage --publishImage
+  rules:
+    # The build is never allowed to fail.
+    - when: on_success
+      allow_failure: false
+  tags:
+    - ecmr

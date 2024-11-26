@@ -1,7 +1,9 @@
 description = "eSeal Signer Service"
 
 plugins {
+    id("ecmr.coverage-conventions")
     id("ecmr.spring-conventions")
+    id("ecmr.maven-publish-conventions")
 }
 
 dependencies {
