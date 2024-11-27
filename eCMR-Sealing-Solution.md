@@ -1,4 +1,4 @@
-# eCRM Sealing Solution (eSS)
+# eCMR Sealing Solution (eSS)
 
 ## 1. Introduction
 The project aims at designing and implementing a solution for the electronic sealing of digital consignment notes (électronique convention relative au contrat de transport international de marchandises par route, **eCMR**), taking into account the legal framework in accordance with the revised eIDAS Regulation [(EU) 2024/1183](https://www.eid.as/), relevant international (e.g. [OpenID Connect (OIDC)](https://openid.net/specs/openid-connect-core-1_0.html) and European standards (e.g. [ETSI TS 119 182-1](https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf) (JAdES)) and corresponding basic open source basic components, such as [SD-DSS](https://github.com/esig/dss) for example.
@@ -14,7 +14,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 
 ## 2. System Architecture
 
-The system architecture of the envisioned eCRM Sealing Solution (eSS) is outlined in the following figure.
+The system architecture of the envisioned eCMR Sealing Solution (eSS) is outlined in the following figure.
 
 ![eSS-System-Architecture](eCMR-Sealing-Architecture.svg)
 
@@ -123,7 +123,7 @@ The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, w
      The hash value is contained as an additional element `preceding_eseal` within the ecMR.
      The `preceding_eseal` element itself contains the hash algorithm as a JAdES Digest algorithm identifier (TS 119-182 Annex E) in the `alg` field and the digest value in the `digest` field.
 
-   **TBD: The details of the seal(s) needs to be discussed (and possibly aligned with the data model authors). It should also be discussed, whether the sealing step advances the status of the eCRM within its lifecycle. **.
+   **TBD: The details of the seal(s) needs to be discussed (and possibly aligned with the data model authors). It should also be discussed, whether the sealing step advances the status of the eCMR within its lifecycle. **.
 
    - **input:**
       - `ecmrId` - unique identifier of the eCMR which is to be sealed.
@@ -143,9 +143,9 @@ The **eCMR-API** supports the management of eCMRs using a JSON/REST-based API, w
 
 #### 3.1.2 Database
 
-The database within the eCRM-Service SHALL be capable of storing the eCRMs during its lifecycle (see [EcmrStatus](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-ecmrstatus)). For this purpose the database will contain the following table:
+The database within the eCMR-Service SHALL be capable of storing the eCMRs during its lifecycle (see [EcmrStatus](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-model/-/tree/main/documentation?ref_type=heads#user-content-ecmrstatus)). For this purpose the database will contain the following table:
 
-- `eCRM` - contains the eCRMs, which are uniquely identified by its `ecmrId`.
+- `eCMR` - contains the eCMRs, which are uniquely identified by its `ecmrId`.
 
 **TBD: The detailed structure and the requirements with respect to the database should be discussed.**
 
