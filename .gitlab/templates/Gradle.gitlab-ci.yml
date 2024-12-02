@@ -32,7 +32,8 @@ variables:
 
   # Docker DIND config
   DOCKER_DIND_IMAGE: docker.io/docker:27-dind
-  DOCKER_HOST: tcp://docker:2375
+  #DOCKER_HOST: tcp://docker:2375
+  DOCKER_HOST: "unix:///var/run/docker.sock"
   DOCKER_TLS_CERTDIR: ""
 
   ##################################################################################################
@@ -80,7 +81,7 @@ variables:
     - when: on_success
       allow_failure: false
   tags:
-    - ecmr
+    - active
 
 # Job template for running unit and integration tests.
 .gradle-java-test:
@@ -115,7 +116,7 @@ variables:
     - when: on_success
       allow_failure: false
   tags:
-    - ecmr
+    - active
 
 # Job template for deploying project artifacts to a package registry.
 # To deploy packages from CI, create a ci_settings.xml file.
@@ -132,14 +133,14 @@ variables:
     - echo "CI_SETTINGS_PATH=${CI_SETTINGS_PATH}"
     - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
     - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
-    - sh ./gradlew ${GRADLE_CLI_OPTS} bootJar -x test
+    - sh ./gradlew ${GRADLE_CLI_OPTS} Jar -x test
     - sh ./gradlew ${GRADLE_CLI_OPTS} publish
   #rules:
   #  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       # This is allowed to fail so that default branch pipelines can be repeated
   #    allow_failure: true
   tags:
-    - ecmr
+    - active
 
 # Job template for publishing spring OCI images
 .gradle-image-publish:
@@ -162,4 +163,4 @@ variables:
     - when: on_success
       allow_failure: false
   tags:
-    - ecmr
+    - active

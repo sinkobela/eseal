@@ -20,3 +20,7 @@ dependencies {
 
     testImplementation(libs.bundles.springTest)
 }
+
+tasks.named<Jar>("jar") {
+    archiveClassifier.set("")
+}
