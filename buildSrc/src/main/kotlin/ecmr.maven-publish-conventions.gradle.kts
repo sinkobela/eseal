@@ -6,7 +6,7 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             // Include the artifacts from the jar, javadocJar and sourcesJar tasks
-            artifact(tasks.named("bootJar"))
+            artifact(tasks.named("jar"))
             System.getenv("CI_COMMIT_TAG")?.let { tagStr ->
                 // if we have a release tag, override the version
                 if ("^v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?\$".toRegex().matches(tagStr)) {

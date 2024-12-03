@@ -28,13 +28,13 @@ test:
 publish-maven:
   stage: publish
   extends: .gradle-java-archive
-  needs:
-    - job: build
-      artifacts: true
+#
+#    - job: build
+#      artifacts: true
 
-publish-image:
-  stage: publish
-  extends: .gradle-image-publish
-  needs:
-    - job: build
-      artifacts: true
+#publish-image:
+#  stage: publish
+#  extends: .gradle-image-publish
+#  needs:
+#    - job: build
+#      artifacts: true
