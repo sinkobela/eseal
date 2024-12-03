@@ -22,6 +22,17 @@ publishing {
                     fromResolutionResult()
                 }
             }
+
+            pom {
+                name = project.name
+                url = "https://openlogisticsfoundation.org/project/ecmr/"
+                licenses {
+                    license {
+                        name = "Open Logistics Foundation License, Version 1.3"
+                        url = "https://opensource.org/license/olfl-1-3/"
+                    }
+                }
+            }
         }
     }
     repositories {
