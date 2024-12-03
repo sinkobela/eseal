@@ -133,7 +133,7 @@ variables:
     - echo "CI_SETTINGS_PATH=${CI_SETTINGS_PATH}"
     - echo "GRADLE_CLI_OPTS=${GRADLE_CLI_OPTS}"
     - '[ ! -z "${PROJECT_DIR}" ] && cd "${PROJECT_DIR}"'
-    - sh ./gradlew ${GRADLE_CLI_OPTS} Jar -x test
+    #- sh ./gradlew ${GRADLE_CLI_OPTS} Jar -x test
     - sh ./gradlew ${GRADLE_CLI_OPTS} publish
   #rules:
   #  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
