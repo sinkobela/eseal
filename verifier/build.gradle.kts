@@ -23,6 +23,6 @@ dependencies {
     testImplementation(libs.bundles.springTest)
 }
 
-//tasks.named<Jar>("shadowJar") {
-//    archiveClassifier.set("")
-//}
+tasks.named<Jar>("shadowJar") {
+    archiveClassifier.set("")
+}
