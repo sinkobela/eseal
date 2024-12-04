@@ -1,6 +1,8 @@
 description = "eSeal Signer Service"
 
 plugins {
+    id("com.github.johnrengelman.shadow") version "8.1.1"
+
     id("ecmr.coverage-conventions")
     id("ecmr.spring-conventions")
     id("ecmr.maven-publish-conventions")
@@ -20,6 +22,7 @@ dependencies {
     testImplementation(libs.bundles.springTest)
 }
 
-tasks.named<Jar>("jar") {
+tasks.named<Jar>("shadowJar") {
     archiveClassifier.set("")
 }
+
