@@ -8,7 +8,9 @@
 
 package ecmr.seal.sign.dss
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
+import com.fasterxml.jackson.module.kotlin.kotlinModule
 import ecmr.seal.sign.SignerConfig
 import eu.europa.esig.dss.enumerations.*
 import eu.europa.esig.dss.jades.JAdESSignatureParameters
@@ -34,7 +36,7 @@ class SignerService {
     internal lateinit var config: SignerConfig
 
     @Inject
-    internal lateinit var certVerifierService: CertificateVerifierService
+    internal lateinit var certVerifierService: SignerCertificateVerifierService
     @Inject
     internal lateinit var tokenService: SignTokenService
 
@@ -128,7 +130,10 @@ class SignerService {
             val digestStr = HexFormat.of().formatHex(digestValue)
             claims + mapOf("preceding_eseal" to mapOf("alg" to digestAlg.jAdESId, "digest" to digestStr))
         } ?: claims
-        val claimsStr = jacksonObjectMapper { }.writeValueAsString(tbsClaims)
+
+        val objectMapper = ObjectMapper().registerModule(kotlinModule())
+        objectMapper.registerModule(JavaTimeModule())
+        val claimsStr = objectMapper.writeValueAsString(tbsClaims)
         return InMemoryDocument(claimsStr.byteInputStream(), null, MimeTypeEnum.JSON)
     }
 }

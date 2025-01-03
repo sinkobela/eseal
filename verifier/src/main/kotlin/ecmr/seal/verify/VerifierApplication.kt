@@ -14,10 +14,10 @@ import org.springframework.scheduling.annotation.EnableScheduling
 
 @SpringBootApplication
 @EnableScheduling
-class EcmrSealApplication {
+class VerifierApplication {
 
 }
 
 fun main(args: Array<String>) {
-    runApplication<EcmrSealApplication>(*args)
+    runApplication<VerifierApplication>(*args)
 }

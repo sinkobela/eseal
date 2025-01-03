@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.dss.token)
 
     testImplementation(libs.bundles.springTest)
+
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
 }
 
 tasks.named<Jar>("shadowJar") {
