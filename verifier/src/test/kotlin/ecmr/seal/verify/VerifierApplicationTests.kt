@@ -12,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import kotlin.test.Test
 
 @SpringBootTest
-class EcmrSealApplicationTests {
+class VerifierApplicationTests {
 
     @Test
     fun contextLoads() {

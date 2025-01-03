@@ -17,7 +17,7 @@ import eu.europa.esig.dss.spi.x509.aia.DefaultAIASource
 import org.springframework.stereotype.Service
 
 @Service
-class CertificateVerifierService {
+class SignerCertificateVerifierService {
 
     fun getCertificateVerifier(): CertificateVerifier {
         val cv: CertificateVerifier = CommonCertificateVerifier()
