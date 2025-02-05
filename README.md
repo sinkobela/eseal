@@ -51,6 +51,43 @@ Or build a docker image by using the following command:
 ./gradlew bootBuildImage
 ```
 
+# Use signer and verifier as dependency
+
+To use this project as a dependency in other projects you need to include each jar.
+Note that you must use the shadow jar, not the boot jar, to include all necessary dependencies.
+
+You must then set all necessary environment parameters (i.e. in your project`s application.properties file).
+Refer to the [Signer](SIGNER.md) and [Verifier](VERIFIER.md) documentation for explanations of each parameter.
+To use the verifier you must also have a policy file in your project.
+
+## Use signer and verifier
+As both the signer and verifier project are SpringBoot projects, you can use the spring components in your SpringBoot project by adding the packages to your SpringBootApplication:
+```java
+@SpringBootApplication(scanBasePackages = {"your.package", "ecmr.seal.verify", "ecmr.seal.sign"})
+public class EsealApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(EsealApplication.class, args);
+	}
+
+}
+```
+
+To sign objects, use the sign method in the SignerService.
+Example:
+```java
+Map<String, Object> claims = new HashMap<>();
+claims.put("object", object);
+String seal = signerService.sign(claims, precedingSeal);
+```
+
+To verify seals, use the verify method in the VerifierService.
+Example:
+```java
+VerifyRequest request = new VerifyRequest(seals, null, false, false, false, false); // seals is a List<ESeal>
+VerifyResponse response = verifierService.verify(request);
+SealVerifyResult result = response.getResult();
+```
 
 # License
 
