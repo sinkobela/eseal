@@ -169,7 +169,7 @@ The Identity Management component takes care about the authentication of the Use
 It is an **OpenID Provider** according to [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html), which in particular supports the *Authorization Code Flow* according to [OpenID Connect#3.1](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth) and *Token Introspection* according to [RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662).
 
 
-![Authentication and Authorization Flow](Authentication-and-Authorization-Flow.svg)
+![Authentication and Authorization Flow](documentation/Authentication-and-Authorization-Flow.svg)
 
 The authentication and authorization procedure consists of the following steps:
 
