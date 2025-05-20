@@ -1,113 +1,80 @@
 # eCMR eSeal
 
-The eCMR eSeal consists of a signing and a verification service for eCMR eSeals.
+> This project is part of the broader [eCMR Project](https://www.openlogisticsfoundation.org/), but it is designed to be **used standalone** as well.
+> You can run the eSeal components as **standalone microservices** or as **dependencies in Java projects**.
 
-Documentation for the configuration and operation is available for the [Signer](SIGNER.md) and [Verifier](VERIFIER.md).
+This is the eSeal component of the eCMR service. It provides services to **digitally sign** and **verify** eCMRs using secure electronic seals (eSeals), enabling trustworthy document flows in cross-border and domestic road transports.
 
+Core technologies include **Java** and the **Spring Boot Framework**.
 
-# Quickstart
+---
 
-The images are published with versions and as latest under the following names:
-- `git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/signer:latest`
-- `git.openlogisticsfoundation.org:5050/wg-electronictransportdocuments/ecmr/eseal/verifier:latest`
+## Project Context
 
-An example config with self signed keystores is runnable via docker compose.
-By executing `docker-compose up` in the root directory, the signer and verifier will be started on ports `8090` and `8091` respectively.
-Please refer to the [Signer](SIGNER.md) and [Verifier](VERIFIER.md) docs for further configuration.
+This project is part of a broader ecosystem initiated by the [Open Logistics Foundation](https://www.openlogisticsfoundation.org), which brings together logistics stakeholders to develop standardized, manufacturer-independent, and open-source software components for digital logistics infrastructure.
 
+Specifically, this repository is maintained by members of the Working Group **“Electronic Transport Documents”**, whose goal is to define and implement digital document standards such as **eCMR**, **delivery notes**, and **transport orders**.
 
-# Build
+---
 
-The eCMR eSeal is built using Gradle.
-To compile and test the eCMR eSeal, run the following command:
+## Getting Started
 
-```bash
-./gradlew build
-```
+If you are new to the eCMR eSeal project, please start by exploring this repository. After reading this `README.md`, visit the [documentation](./documentation) directory or the generated [API docs](http://localhost:8090/webjars/swagger-ui/index.html) for the Signer and [Verifier](http://localhost:8091/webjars/swagger-ui/index.html).
 
-Tests can be skipped, by excluding the test step.
+---
 
-```bash
-./gradlew build -x test
-```
+## Related Projects
 
-A spring configuration suitable for a development environment is available in the signer and verifier directory.
-The signer and verifier can be run with this profile by using the following commands:
+- [eCMR Backend](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-backend)
+- [eCMR Frontend](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-frontend)
+- [eCMR Data Model](https://git.openlogisticsfoundation.org/wg-electronictransportdocuments/ecmr/ecmr-datamodel)
 
-```bash
-./gradlew :verifier:bootRunDev
-./gradlew :signer:bootRunDev
-```
+---
 
-The applications can be packaged into a fat-jar by using the following command:
+## Features
 
-```bash
-./gradlew bootJar
-```
+- RESTful API for signing JSON claims into JAdES-based eSeals
+- Verification of eSeal chains and detailed SD-DSS compliance reports
+- Keystore and truststore-based cryptographic signing and validation
+- Role-based signature validation based on trusted certificate sources
+- Integration-ready Spring Boot microservices or Java libraries
 
-Or build a docker image by using the following command:
+---
 
-```bash
-./gradlew bootBuildImage
-```
+## Technologies Used
 
-# Use signer and verifier as dependency
+- Java: 21 / Kotlin
+- Spring Boot 3.4.5
+- JAdES / SD-DSS
+- OpenAPI Specification
+- Docker
 
-To use this project as a dependency in other projects you need to include each jar.
-Note that you must use the shadow jar, not the boot jar, to include all necessary dependencies.
+---
 
-You must then set all necessary environment parameters (i.e. in your project`s application.properties file).
-Refer to the [Signer](SIGNER.md) and [Verifier](VERIFIER.md) documentation for explanations of each parameter.
-To use the verifier you must also have a policy file in your project.
+## Documentation
 
-## Use signer and verifier
-As both the signer and verifier project are SpringBoot projects, you can use the spring components in your SpringBoot project by adding the packages to your SpringBootApplication:
-```java
-@SpringBootApplication(scanBasePackages = {"your.package", "ecmr.seal.verify", "ecmr.seal.sign"})
-public class EsealApplication {
+Detailed setup and usage instructions are available in the [`documentation.md`](./documentation/documentation.md)
+folder. See:
 
-	public static void main(String[] args) {
-		SpringApplication.run(EsealApplication.class, args);
-	}
+---
 
-}
-```
+## Contributing
 
-To sign objects, use the sign method in the SignerService.
-Example:
-```java
-Map<String, Object> claims = new HashMap<>();
-claims.put("object", object);
-String seal = signerService.sign(claims, precedingSeal);
-```
+We welcome contributions from the community!
+Please read our `CONTRIBUTING.md` for guidelines and setup instructions.
 
-To verify seals, use the verify method in the VerifierService.
-Example:
-```java
-VerifyRequest request = new VerifyRequest(seals, null, false, false, false, false); // seals is a List<ESeal>
-VerifyResponse response = verifierService.verify(request);
-SealVerifyResult result = response.getResult();
-```
+---
 
-# License
+## License
 
-Licensed under the Open Logistics Foundation License 1.3.
-For details on the licensing terms, see the LICENSE file.
+Licensed under the **Open Logistics Foundation License 1.3**.
+For details, refer to the [LICENSE](./LICENSE) file.
 
+---
 
-# License Report
+## Maintainers & Contact
 
-The gradle build has the ability to generate a report of the used licenses.
-The output of either the report and the license check can be found in the `build/reports/dependency-license` directory.
+This repository is maintained by contributors from the Open Logistics Foundation Working Group "Electronic Transport Documents".
 
-A report of the licenses of the used dependencies can be generated by running the following command:
-
-```bash
-./gradlew generateLicenseReport
-```
-
-A license check against the licenses listed in `allowed-licenses.json` can be performed by running the following command:
-
-```bash
-./gradlew checkLicense
-```
+For general questions or collaboration inquiries, contact [info@openlogisticsfoundation.org](mailto:info@openlogisticsfoundation.org) or visit
+[openlogisticsfoundation.org](https://www.openlogisticsfoundation.org)
