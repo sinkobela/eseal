@@ -248,5 +248,5 @@ Furthermore the OLF-Registry MAY need to contain eCMR-specific *Trusted Lists* a
 with the eCMR-specific trust anchors for the sealing certificates.
 
 An alternative would be that the eCMR-community simply decides to accept exactly all qualified certificates for electronic seals 
-according to [Art. 3 (20) of (EU) 2024/1183](https://www.eid.as/#article3). In this case it would be sufficient to simply refer 
+according to [Art. 3 (20) of (EU) No. 910/2014](https://www.eid.as/#article3). In this case it would be sufficient to simply refer 
 to the [EU Trusted Lists](https://eidas.ec.europa.eu/efda/tl-browser/#/screen/home).
